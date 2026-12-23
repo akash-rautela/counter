@@ -285,6 +285,14 @@
                 android:text="@string/settings_btn_privacy" />
 
             <Button
+                android:id="@+id/termsButton"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/settings_btn_terms" />
+
+            <Button
                 android:id="@+id/clearHistoryButton"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
@@ -301,6 +309,17 @@
                 android:text="@string/settings_btn_withdraw_consent"
                 android:textColor="@color/sl_danger" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/madeByText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="@string/settings_made_by"
+            android:textColor="@color/sl_text_secondary"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

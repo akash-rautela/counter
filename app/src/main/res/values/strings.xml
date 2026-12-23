@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ScrollLess</string>
     <string name="accessibility_service_label">ScrollLess Reel Detection</string>
-    <string name="accessibility_service_description">Counts Instagram Reels watched and tracks active scrolling time completely offline. Never stores usernames, captions, messages, screenshots, or Reel content.</string>
+    <string name="accessibility_service_description">Counts Instagram Reels, Instagram Lite Reels, and YouTube Shorts watched and tracks active scrolling time completely offline. Never stores usernames, captions, messages, screenshots, or video content.</string>
 
     <!-- Overlay -->
     <plurals name="overlay_reels_count">
@@ -24,11 +24,11 @@
     <string name="onboarding_1_body">ScrollLess counts the Instagram Reels you watch and tracks how long you spend scrolling, so you can build calmer habits.\n\n• Automatically starts when you open Reels\n• Shows a tiny floating counter only on Reels\n• Tracks daily active and session time\n• Keeps 90 calendar days locally on your phone\n• Never blocks Instagram or sends data online</string>
 
     <string name="disclosure_title">Privacy &amp; Accessibility disclosure</string>
-    <string name="disclosure_body_permission">Android\'s Accessibility permission technically allows an app to read screen content. ScrollLess uses it strictly to detect whether Instagram Reels is open and when you move to a new Reel.</string>
-    <string name="disclosure_body_privacy">• 100% offline: no INTERNET permission, no accounts, no analytics, no ads.\n• While Instagram is closed, ScrollLess checks only the foreground package name and ignores everything else.\n• Never saves screenshots, recordings, usernames, captions, messages, or Reel content.\n• Any comparison value used while scrolling stays in memory and is discarded when your session ends.\n• All app data is excluded from cloud backup and device transfer.</string>
+    <string name="disclosure_body_permission">Android\'s Accessibility permission technically allows an app to read screen content. ScrollLess uses it strictly to detect whether Instagram Reels, Instagram Lite Reels, or YouTube Shorts is open and when you move to a new video.</string>
+    <string name="disclosure_body_privacy">• 100% offline: no INTERNET permission, no accounts, no analytics, no ads.\n• While Instagram, Instagram Lite, and YouTube are closed, ScrollLess checks only the foreground package name and ignores everything else.\n• Never saves screenshots, recordings, usernames, captions, messages, or video content.\n• Any comparison value used while scrolling stays in memory and is discarded when your session ends.\n• All app data is excluded from cloud backup and device transfer.</string>
     <string name="disclosure_btn_agree">Agree</string>
     <string name="disclosure_btn_not_now">Not now</string>
-    <string name="disclosure_declined_notice">Consent not given. ScrollLess will not track Instagram or open Accessibility settings.</string>
+    <string name="disclosure_declined_notice">Consent not given. ScrollLess will not track Reels or Shorts or open Accessibility settings.</string>
 
     <string name="onboarding_3_title">Enable Accessibility &amp; notifications</string>
     <string name="onboarding_3_body">Turn on ScrollLess Reel Detection in Accessibility settings so automatic Reel tracking can begin, and allow pop-up notifications for quiet Reality Checks.</string>
@@ -114,6 +114,10 @@
     <string name="settings_clear_confirm">Clear</string>
     <string name="settings_cleared">History cleared.</string>
     <string name="settings_btn_privacy">Privacy &amp; Accessibility disclosure</string>
+    <string name="settings_btn_terms">Terms and Conditions</string>
+    <string name="settings_terms_url">https://github.com/akash-rautela/counter/blob/main/TERMS_AND_CONDITIONS.md</string>
+    <string name="settings_terms_error">No browser found to open Terms and Conditions.</string>
+    <string name="settings_made_by">Made by Akash Singh Rautela</string>
     <string name="settings_btn_withdraw_consent">Withdraw consent</string>
     <string name="status_withdraw_confirm_title">Withdraw consent?</string>
     <string name="status_withdraw_confirm_message">ScrollLess will stop tracking immediately, hide the floating counter, and return to onboarding.</string>

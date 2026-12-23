@@ -2,6 +2,7 @@ package com.scrollless.ui.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -164,6 +165,15 @@ class SettingsActivity : AppCompatActivity() {
                 Intent(this, OnboardingActivity::class.java)
                     .putExtra(OnboardingActivity.EXTRA_REVIEW_ONLY, true)
             )
+        }
+
+        binding.termsButton.setOnClickListener {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.settings_terms_url)))
+            try {
+                startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.settings_terms_error, Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.clearHistoryButton.setOnClickListener {

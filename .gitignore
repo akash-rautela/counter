@@ -83,3 +83,4 @@ app_icon.svg.svg
 # Local knowledge-graph cache & absolute paths
 # ------------------------------------------------------------------
 graphify-out/
+.scratch/

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Full-bleed dark lavender gradient background from app_icon.svg.svg -->
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#FF25203B"
+                    android:offset="0" />
+                <item
+                    android:color="#FF151321"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft ambient circle behind the creature -->
+    <path
+        android:fillAlpha="0.08"
+        android:fillColor="#FFA98BFF"
+        android:pathData="M24,52 A30,30 0 1,0 84,52 A30,30 0 1,0 24,52 Z" />
+</vector>

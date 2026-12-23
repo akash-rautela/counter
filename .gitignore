@@ -1,0 +1,84 @@
+# ------------------------------------------------------------------
+# Signing keys & secrets (NEVER commit these)
+# ------------------------------------------------------------------
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pepk
+*.key
+*.pem
+*.crt
+*.der
+*.idsig
+key.properties
+keystore.properties
+signing.properties
+.env
+.env.*
+*.secret
+
+# ------------------------------------------------------------------
+# Local machine configuration & IDE files
+# ------------------------------------------------------------------
+local.properties
+.idea/
+*.iml
+.vscode/
+*.iws
+*.ipr
+.navigation/
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*.orig
+*.bak
+*.swp
+*.tmp
+
+# ------------------------------------------------------------------
+# Gradle, Kotlin & Android build outputs
+# ------------------------------------------------------------------
+.gradle/
+.kotlin/
+build/
+**/build/
+app/release/
+app/debug/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+mapping.txt
+output-metadata.json
+lint-results*.xml
+lint-results*.html
+
+# Keep Gradle wrapper JAR tracked so others can build from source
+!gradle/wrapper/gradle-wrapper.jar
+
+# ------------------------------------------------------------------
+# Debug inspector captures, logs & crash dumps
+# ------------------------------------------------------------------
+debug_inspector/
+phase1_report*.txt
+*redacted_report*.txt
+*.log
+*.hprof
+hs_err_pid*
+
+# ------------------------------------------------------------------
+# Raw local design source (already converted into app vector drawables)
+# ------------------------------------------------------------------
+app_icon.svg.svg
+
+# ------------------------------------------------------------------
+# Local knowledge-graph cache & absolute paths
+# ------------------------------------------------------------------
+graphify-out/

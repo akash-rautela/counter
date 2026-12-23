@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScrollLess</string>
+    <string name="accessibility_service_label">ScrollLess Reel Detection</string>
+    <string name="accessibility_service_description">Counts Instagram Reels watched and tracks active scrolling time completely offline. Never stores usernames, captions, messages, screenshots, or Reel content.</string>
+
+    <!-- Overlay -->
+    <plurals name="overlay_reels_count">
+        <item quantity="one">%d Reel</item>
+        <item quantity="other">%d Reels</item>
+    </plurals>
+    <string name="overlay_limit_reached">Limit reached</string>
+
+    <!-- Chart -->
+    <string name="chart_empty">No data yet</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step_format">Step %1$d of 4</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_finish">Open Dashboard</string>
+
+    <string name="onboarding_1_title">Welcome to ScrollLess</string>
+    <string name="onboarding_1_body">ScrollLess counts the Instagram Reels you watch and tracks how long you spend scrolling, so you can build calmer habits.\n\n• Automatically starts when you open Reels\n• Shows a tiny floating counter only on Reels\n• Tracks daily active and session time\n• Keeps 90 calendar days locally on your phone\n• Never blocks Instagram or sends data online</string>
+
+    <string name="disclosure_title">Privacy &amp; Accessibility disclosure</string>
+    <string name="disclosure_body_permission">Android\'s Accessibility permission technically allows an app to read screen content. ScrollLess uses it strictly to detect whether Instagram Reels is open and when you move to a new Reel.</string>
+    <string name="disclosure_body_privacy">• 100% offline: no INTERNET permission, no accounts, no analytics, no ads.\n• While Instagram is closed, ScrollLess checks only the foreground package name and ignores everything else.\n• Never saves screenshots, recordings, usernames, captions, messages, or Reel content.\n• Any comparison value used while scrolling stays in memory and is discarded when your session ends.\n• All app data is excluded from cloud backup and device transfer.</string>
+    <string name="disclosure_btn_agree">Agree</string>
+    <string name="disclosure_btn_not_now">Not now</string>
+    <string name="disclosure_declined_notice">Consent not given. ScrollLess will not track Instagram or open Accessibility settings.</string>
+
+    <string name="onboarding_3_title">Enable Accessibility &amp; notifications</string>
+    <string name="onboarding_3_body">Turn on ScrollLess Reel Detection in Accessibility settings so automatic Reel tracking can begin, and allow pop-up notifications for quiet Reality Checks.</string>
+    <string name="onboarding_3_open_settings">Open Accessibility settings</string>
+    <string name="onboarding_3_allow_notifications">Allow pop-up notifications</string>
+    <string name="onboarding_3_check_later">I\'ll enable it later</string>
+    <string name="status_help_restricted">Android 13+ sideloaded install: if the toggle is greyed out, open Settings → Apps → ScrollLess → ⋮ → Allow restricted settings, then return to Accessibility settings.</string>
+    <string name="status_help_adv_protection">Android 17 Advanced Protection: apps that are not accessibility tools cannot use the Accessibility API while Advanced Protection is enabled. ScrollLess cannot run in that mode.</string>
+
+    <string name="onboarding_4_title">You\'re all set</string>
+    <string name="onboarding_4_ready">ScrollLess Reel Detection is enabled and connected. Open Instagram Reels anytime and the floating counter will appear automatically.</string>
+    <string name="onboarding_4_pending">Accessibility service is still off. You can enable it anytime from the dashboard banner.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">ScrollLess</string>
+    <string name="dashboard_today_label">Today</string>
+    <string name="dashboard_reels_unit">Reels watched</string>
+    <string name="dashboard_active_time">Active time</string>
+    <string name="dashboard_session_time">Session time</string>
+    <string name="dashboard_sessions">Sessions</string>
+    <string name="dashboard_limit_format">Daily limit: %1$d / %2$d Reels</string>
+    <string name="dashboard_limit_reached_format">Daily limit reached (%1$d / %2$d Reels)</string>
+    <string name="dashboard_last_7_days">Last 7 days</string>
+    <string name="dashboard_btn_history">View History</string>
+    <string name="dashboard_btn_settings">Settings</string>
+    <string name="dashboard_empty_state">No Reels tracked yet today. Open Instagram Reels to see your live count here.</string>
+    <string name="dashboard_tracking_paused">Tracking is turned off in Settings.</string>
+    <string name="dashboard_fix_btn">Fix</string>
+    <string name="status_service_connected">Service active</string>
+    <string name="status_service_not_connected">Enabled in settings, waiting to connect</string>
+    <string name="status_service_disabled">Accessibility service is off</string>
+    <string name="status_instagram_format">Instagram %1$s (%2$s)</string>
+    <string name="status_instagram_not_installed">Instagram not installed</string>
+    <string name="status_instagram_tested">Tested version</string>
+    <string name="status_instagram_untested">Untested version (Reels v461 IDs active; remaining screens pending verification)</string>
+    <string name="status_settings_error">Could not open Accessibility settings on this device.</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_range_7">7 days</string>
+    <string name="history_range_30">30 days</string>
+    <string name="history_range_90">90 days</string>
+    <string name="history_total_label_7">Last 7 days total</string>
+    <string name="history_total_label_30">Last 30 days total</string>
+    <string name="history_total_label_90">Last 90 days total</string>
+    <string name="history_avg_reels">Avg / day</string>
+    <string name="history_total_active">Active time</string>
+    <string name="history_total_session">Session time</string>
+    <string name="history_highest_day">Highest day</string>
+    <string name="history_highest_none">None yet</string>
+    <string name="history_week_comparison_label">Last 7 days vs prior 7 days</string>
+    <string name="history_not_enough_data">Not enough data</string>
+    <string name="history_daily_breakdown">Daily breakdown</string>
+    <string name="history_empty">No recorded history yet.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_tracking">Tracking</string>
+    <string name="settings_tracking_enabled">Enable Reel tracking</string>
+    <string name="settings_overlay_enabled">Show floating counter on Reels</string>
+    <string name="settings_overlay_position">Counter position</string>
+    <string name="settings_pos_top_left">Top left</string>
+    <string name="settings_pos_top_right">Top right</string>
+    <string name="settings_pos_mid_left">Middle left</string>
+    <string name="settings_pos_lower_left">Lower left (above captions)</string>
+    <string name="settings_daily_limit">Daily Reel limit (0 = off)</string>
+    <string name="settings_daily_limit_save">Save limit</string>
+    <string name="settings_daily_limit_saved">Daily limit updated.</string>
+    <string name="settings_inactivity_label">Inactivity threshold</string>
+    <string name="settings_inactivity_value_format">%1$d seconds</string>
+    <string name="settings_inactivity_help">A long Reel watched without touching or scrolling stops counting as active time after this threshold. Session time continues until you leave Reels.</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_permissions">Permissions &amp; help</string>
+    <string name="settings_btn_open_accessibility">Open Accessibility settings</string>
+    <string name="settings_section_data">Data &amp; privacy</string>
+    <string name="settings_btn_clear_history">Clear history</string>
+    <string name="settings_clear_title">Clear all history?</string>
+    <string name="settings_clear_message">This permanently deletes all saved daily statistics and Reality Check state from this device. Settings are kept.</string>
+    <string name="settings_clear_confirm">Clear</string>
+    <string name="settings_cleared">History cleared.</string>
+    <string name="settings_btn_privacy">Privacy &amp; Accessibility disclosure</string>
+    <string name="settings_btn_withdraw_consent">Withdraw consent</string>
+    <string name="status_withdraw_confirm_title">Withdraw consent?</string>
+    <string name="status_withdraw_confirm_message">ScrollLess will stop tracking immediately, hide the floating counter, and return to onboarding.</string>
+    <string name="status_withdraw_confirm_yes">Withdraw</string>
+    <string name="status_cancel">Cancel</string>
+    <string name="settings_back">Back</string>
+
+    <!-- Reality Checks (Section 3, 6, 8) -->
+    <string name="notification_channel_name">Reality Checks</string>
+    <string name="notification_channel_description">Silent, offline milestone reminders while scrolling Reels.</string>
+    <string name="rc_public_title">Quiet reminder</string>
+    <string name="rc_public_body">Open to view details.</string>
+    <string name="rc_milestone_reels">%1$d Reels today.</string>
+    <string name="rc_milestone_minutes">%1$d minutes scrolling today.</string>
+
+    <!-- Counter lines (4-second brief overlay line) -->
+    <string name="rc_counter_gentle">A small pause?</string>
+    <string name="rc_counter_reflective">Still what you came for?</string>
+    <string name="rc_counter_deep">Your day is still here.</string>
+
+    <!-- Gentle titles (4) & separate inspiring lines (6) -->
+    <string name="rc_gentle_title_1">A quiet check-in.</string>
+    <string name="rc_gentle_title_2">A little time for yourself?</string>
+    <string name="rc_gentle_title_3">Maybe it\'s time to pause.</string>
+    <string name="rc_gentle_title_4">Just a gentle tap.</string>
+    <string name="rc_gentle_line_1">Take one slow breath. There\'s more to today than the next scroll.</string>
+    <string name="rc_gentle_line_2">Drop your shoulders and sip some water. You can always come back later.</string>
+    <string name="rc_gentle_line_3">A tiny break right now gives your mind room to breathe.</string>
+    <string name="rc_gentle_line_4">Look away from the screen for 20 seconds and reset your focus.</string>
+    <string name="rc_gentle_line_5">Small pauses add up to a calmer, clearer day.</string>
+    <string name="rc_gentle_line_6">You\'re in charge here. Carry on if you want, or step away for a bit.</string>
+
+    <!-- Reflective titles (4) & separate inspiring lines (6) -->
+    <string name="rc_reflective_title_1">A reminder you might need.</string>
+    <string name="rc_reflective_title_2">Don\'t forget about yourself.</string>
+    <string name="rc_reflective_title_3">Your time matters too.</string>
+    <string name="rc_reflective_title_4">Still enjoying this?</string>
+    <string name="rc_reflective_line_1">Your own story deserves a little of today\'s attention too.</string>
+    <string name="rc_reflective_line_2">Close the app for five minutes and do one small thing just for you.</string>
+    <string name="rc_reflective_line_3">What else would you like to remember from today?</string>
+    <string name="rc_reflective_line_4">You could spend the next ten minutes on something that actually energises you.</string>
+    <string name="rc_reflective_line_5">Notice how you feel right now. A short pause makes the next choice easier.</string>
+    <string name="rc_reflective_line_6">Step back for a moment. The feed will still be here, this hour won\'t.</string>
+
+    <!-- Deep Reality Check titles (4) & separate inspiring lines (6) -->
+    <string name="rc_deep_title_1">Your day is still yours.</string>
+    <string name="rc_deep_title_2">The day is still waiting.</string>
+    <string name="rc_deep_title_3">Come back to yourself.</string>
+    <string name="rc_deep_title_4">A good moment to stop.</string>
+    <string name="rc_deep_line_1">There\'s still time left to make the rest of today feel like yours.</string>
+    <string name="rc_deep_line_2">Look up and notice what\'s around you. Real life moves quietly too.</string>
+    <string name="rc_deep_line_3">You haven\'t lost the day. One small step offline changes its direction.</string>
+    <string name="rc_deep_line_4">Put the phone down for a while and give your mind some real quiet.</string>
+    <string name="rc_deep_line_5">Closing the app right now is a win your future self will thank you for.</string>
+    <string name="rc_deep_line_6">Pick one tiny thing you care about and give it ten honest minutes.</string>
+
+    <!-- Positive Reinforcement (Dashboard only) -->
+    <string name="rc_positive_1">Yesterday was lighter. You watched fewer Reels than the day before.</string>
+    <string name="rc_positive_2">A little more room in your day. Yesterday had fewer Reels.</string>
+
+    <!-- Reality Checks Settings -->
+    <string name="settings_section_reality_checks">Reality Checks</string>
+    <string name="settings_rc_enabled">Reality Checks</string>
+    <string name="settings_rc_hint">Brief line on the counter and a quiet pop-up notification at milestones (at least 25 min apart).</string>
+    <string name="settings_rc_perm_allowed">Pop-up notifications: Allowed</string>
+    <string name="settings_rc_perm_denied">Pop-up notifications off (counter line only)</string>
+    <string name="settings_rc_perm_disabled">Pop-up notifications disabled in system settings (counter line only)</string>
+    <string name="settings_rc_perm_channel_blocked">Reality Checks channel blocked (counter line only)</string>
+    <string name="settings_rc_perm_dialog_title">Allow Reality Check pop-ups?</string>
+    <string name="settings_rc_perm_dialog_message">Reality Checks show a quiet line on the floating counter and a silent pop-up notification at Reel and active-time milestones. Notifications are optional — if denied, you still see the counter line, and tracking is unaffected.</string>
+    <string name="settings_rc_perm_dialog_continue">Continue</string>
+    <string name="settings_rc_perm_denied_toast">Notification permission denied. Reality Checks will still appear briefly on the counter.</string>
+    <string name="settings_rc_allow_notif">Allow pop-up notifications</string>
+    <string name="settings_rc_open_notif_settings">Open notification settings</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_inspector_open">Open debug hierarchy inspector</string>
+    <string name="debug_inspector_title">Debug Hierarchy Inspector</string>
+    <string name="debug_inspector_notice">Debug builds only. All text, content descriptions, hints, pane titles, state descriptions, tooltips, and errors are replaced with [REDACTED_* len=N] placeholders before anything is written.</string>
+    <string name="debug_inspector_label_prompt">Screen label for next capture</string>
+    <string name="debug_inspector_arm_btn">Arm redacted capture</string>
+    <string name="debug_inspector_refresh_btn">Refresh</string>
+    <string name="debug_inspector_copy_btn">Copy report</string>
+    <string name="debug_inspector_clear_btn">Clear report</string>
+    <string name="debug_inspector_empty">No redacted snapshots saved yet.</string>
+    <string name="debug_inspector_copied">Redacted report copied to clipboard.</string>
+    <string name="debug_inspector_cleared">Saved debug report cleared.</string>
+</resources>

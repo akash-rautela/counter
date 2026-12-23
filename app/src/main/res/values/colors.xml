@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme tokens (Section 1 & 2) -->
+    <color name="sl_background">#F7F6FA</color>
+    <color name="sl_surface">#FFFFFF</color>
+    <color name="sl_text_primary">#1A1724</color>
+    <color name="sl_text_secondary">#615C70</color>
+    <color name="sl_accent">#6A4FC9</color>
+    <color name="sl_on_accent">#FFFFFF</color>
+    <color name="sl_divider">#E4E0EE</color>
+    <color name="sl_status_ok">#1E6B45</color>
+    <color name="sl_status_warn">#8A4B00</color>
+    <color name="sl_danger">#B3261E</color>
+
+    <!-- Floating counter overlay -->
+    <color name="sl_overlay_bg">#D9171522</color>
+    <color name="sl_overlay_stroke">#66B9A5FF</color>
+    <color name="sl_overlay_text">#F7F6FA</color>
+    <color name="sl_overlay_rc_text">#FFD9C8FF</color>
+    <color name="sl_overlay_limit_bg">#E6B3261E</color>
+    <color name="sl_overlay_limit_stroke">#99FFFFFF</color>
+    <color name="sl_overlay_limit_text">#FFFFFF</color>
+</resources>

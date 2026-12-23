@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme tokens (Section 1 & 2) -->
+    <color name="sl_background">#171522</color>
+    <color name="sl_surface">#211E30</color>
+    <color name="sl_text_primary">#F5F3FA</color>
+    <color name="sl_text_secondary">#A6A0BA</color>
+    <color name="sl_accent">#B9A5FF</color>
+    <color name="sl_on_accent">#171522</color>
+    <color name="sl_divider">#312D44</color>
+    <color name="sl_status_ok">#6AD49B</color>
+    <color name="sl_status_warn">#F5B971</color>
+    <color name="sl_danger">#F2B8B5</color>
+
+    <!-- Floating counter overlay -->
+    <color name="sl_overlay_bg">#D9171522</color>
+    <color name="sl_overlay_stroke">#66B9A5FF</color>
+    <color name="sl_overlay_text">#F7F6FA</color>
+    <color name="sl_overlay_rc_text">#FFD9C8FF</color>
+    <color name="sl_overlay_limit_bg">#E6B3261E</color>
+    <color name="sl_overlay_limit_stroke">#99FFFFFF</color>
+    <color name="sl_overlay_limit_text">#FFFFFF</color>
+</resources>

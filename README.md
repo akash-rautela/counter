@@ -6,6 +6,16 @@
 
 ---
 
+## Download APK
+
+- **Latest signed release (v1.0.0, 1.96 MB):** [ScrollLess-v1.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v1.0.0.apk)
+- **Browse folder:** [`releases/`](releases/)
+- **SHA-256 (signing cert):** `c435d0de2a2968f60599b7fed21dabf7a538efff3e78092087d55c3094f744e5`
+
+> **Android 13+ install note:** After sideloading, if the Accessibility toggle is greyed out, go to **Settings → Apps → ScrollLess → ⋮ → Allow restricted settings**, then enable **ScrollLess Reel Detection** in Accessibility settings.
+
+---
+
 ## Features
 
 - **Automatic short-video detection** for:

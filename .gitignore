@@ -14,6 +14,8 @@
 key.properties
 keystore.properties
 signing.properties
+secrets.properties
+local_*.properties
 .env
 .env.*
 *.secret
@@ -38,12 +40,13 @@ ehthumbs.db
 *.tmp
 
 # ------------------------------------------------------------------
-# Gradle, Kotlin & Android build outputs
+# Gradle, Kotlin, KSP & Android build outputs
 # ------------------------------------------------------------------
 .gradle/
 .kotlin/
 build/
 **/build/
+kspCaches/
 app/release/
 app/debug/
 out/
@@ -52,10 +55,14 @@ captures/
 .cxx/
 *.apk
 !releases/*.apk
+releases/*unsigned*.apk
 *.aab
 *.ap_
 *.dex
 *.class
+*.prof
+*.profm
+*.trace
 mapping.txt
 output-metadata.json
 lint-results*.xml
@@ -63,6 +70,15 @@ lint-results*.html
 
 # Keep Gradle wrapper JAR tracked so others can build from source
 !gradle/wrapper/gradle-wrapper.jar
+
+# ------------------------------------------------------------------
+# Local databases, caches & DataStore dumps
+# ------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.preferences_pb
 
 # ------------------------------------------------------------------
 # Debug inspector captures, logs & crash dumps
@@ -80,7 +96,7 @@ hs_err_pid*
 app_icon.svg.svg
 
 # ------------------------------------------------------------------
-# Local knowledge-graph cache & absolute paths
+# Local knowledge-graph cache & scratch files
 # ------------------------------------------------------------------
 graphify-out/
 .scratch/

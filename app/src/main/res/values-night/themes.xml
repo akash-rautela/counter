@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.ScrollLess" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/sl_accent</item>
         <item name="colorOnPrimary">@color/sl_on_accent</item>
         <item name="colorSurface">@color/sl_surface</item>
         <item name="colorOnSurface">@color/sl_text_primary</item>
+        <item name="colorOutline">@color/sl_card_stroke</item>
         <item name="android:colorBackground">@color/sl_background</item>
         <item name="android:windowBackground">@color/sl_background</item>
         <item name="android:textColorPrimary">@color/sl_text_primary</item>
@@ -12,5 +13,20 @@
         <item name="android:statusBarColor">@color/sl_background</item>
         <item name="android:navigationBarColor">@color/sl_background</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="materialButtonStyle">@style/Widget.ScrollLess.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.ScrollLess.Button.Outlined</item>
+    </style>
+
+    <style name="Widget.ScrollLess.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">@color/sl_accent</item>
+        <item name="android:textColor">@color/sl_on_accent</item>
+    </style>
+
+    <style name="Widget.ScrollLess.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="strokeColor">@color/sl_card_stroke</item>
+        <item name="android:textColor">@color/sl_text_primary</item>
     </style>
 </resources>

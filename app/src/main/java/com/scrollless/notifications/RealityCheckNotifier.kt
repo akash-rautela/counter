@@ -29,7 +29,7 @@ object RealityCheckNotifier {
     private const val LEGACY_CHANNEL_ID: String = "reality_checks"
     private const val NOTIFICATION_ID = 1001
     private const val TIMEOUT_MS = 30L * 60_000L
-    private const val NOTIFICATION_ACCENT_COLOR = 0xFFB9A5FF.toInt()
+    private const val NOTIFICATION_ACCENT_COLOR = 0xFF6366F1.toInt()
 
     enum class PermissionState {
         ALLOWED,

@@ -216,8 +216,7 @@ class DashboardActivity : AppCompatActivity() {
         val state = RealityCheckNotifier.checkPermissionState(this)
         when (state) {
             RealityCheckNotifier.PermissionState.ALLOWED -> {
-                binding.rcPermissionStatusText.text = getString(R.string.settings_rc_perm_allowed)
-                binding.rcPermissionStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_status_ok))
+                binding.rcPermissionStatusText.visibility = View.GONE
                 binding.rcNotificationActionButton.visibility = View.GONE
             }
             RealityCheckNotifier.PermissionState.PERMISSION_DENIED -> {
@@ -263,18 +262,27 @@ class DashboardActivity : AppCompatActivity() {
 
         when {
             enabled && running -> {
-                binding.serviceStatusText.text = getString(R.string.status_service_connected)
-                binding.serviceStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_status_ok))
+                binding.serviceStatusText.text = getString(R.string.dashboard_tracking_apps_ready)
+                binding.serviceStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_text_secondary))
+                binding.serviceStatusDot.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.sl_status_ok)
+                binding.serviceStatusCard.visibility = View.GONE
                 binding.fixServiceButton.visibility = View.GONE
             }
             enabled -> {
                 binding.serviceStatusText.text = getString(R.string.status_service_not_connected)
                 binding.serviceStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_status_warn))
+                binding.serviceStatusDot.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.sl_status_warn)
+                binding.serviceStatusCard.visibility = View.VISIBLE
                 binding.fixServiceButton.visibility = View.VISIBLE
             }
             else -> {
                 binding.serviceStatusText.text = getString(R.string.status_service_disabled)
                 binding.serviceStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_status_warn))
+                binding.serviceStatusDot.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.sl_status_warn)
+                binding.serviceStatusCard.visibility = View.VISIBLE
                 binding.fixServiceButton.visibility = View.VISIBLE
             }
         }
@@ -313,7 +321,7 @@ class DashboardActivity : AppCompatActivity() {
             val badge = if (ytInfo.isTested) {
                 getString(R.string.status_instagram_tested)
             } else {
-                "Pending Shorts capture"
+                "Shorts v21.50 layout active; remaining screens pending verification"
             }
             lines.add("$ver · $badge")
         }
@@ -336,25 +344,37 @@ class DashboardActivity : AppCompatActivity() {
 
         val limit = currentSettings.dailyLimit
         if (limit <= 0) {
+            binding.todayReelsSuffix.text = getString(R.string.dashboard_reels_unit)
             binding.limitSection.visibility = View.GONE
+            binding.limitProgressRing.visibility = View.GONE
         } else {
-            binding.limitSection.visibility = View.VISIBLE
             val pct = ((todayStats.reelsCount.toFloat() / limit.toFloat()) * 100f)
                 .toInt()
                 .coerceIn(0, 100)
+            val reached = todayStats.reelsCount >= limit
+            binding.todayReelsSuffix.text = getString(R.string.dashboard_of_limit_format, limit)
+            binding.limitSection.visibility = View.VISIBLE
+            binding.limitProgressRing.visibility = View.VISIBLE
+            binding.limitProgressRing.setProgress(pct, limitReached = reached)
             binding.limitProgressBar.progress = pct
-            if (todayStats.reelsCount >= limit) {
+            binding.limitProgressBar.progressTintList = ContextCompat.getColorStateList(
+                this,
+                if (reached) R.color.sl_danger else R.color.sl_accent
+            )
+            if (reached) {
                 binding.limitStatusText.text = getString(
-                    R.string.dashboard_limit_reached_format,
+                    R.string.dashboard_limit_over_format,
                     todayStats.reelsCount,
                     limit
                 )
                 binding.limitStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_danger))
             } else {
+                val leftCount = (limit - todayStats.reelsCount).coerceAtLeast(0)
+                val remainingPct = (100 - pct).coerceIn(0, 100)
                 binding.limitStatusText.text = getString(
-                    R.string.dashboard_limit_format,
-                    todayStats.reelsCount,
-                    limit
+                    R.string.dashboard_limit_remaining_format,
+                    leftCount,
+                    remainingPct
                 )
                 binding.limitStatusText.setTextColor(ContextCompat.getColor(this, R.color.sl_text_secondary))
             }

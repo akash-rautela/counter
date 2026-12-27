@@ -51,6 +51,11 @@
     <string name="dashboard_sessions">Sessions</string>
     <string name="dashboard_limit_format">Daily limit: %1$d / %2$d Reels</string>
     <string name="dashboard_limit_reached_format">Daily limit reached (%1$d / %2$d Reels)</string>
+    <string name="dashboard_of_limit_format">of %1$d</string>
+    <string name="dashboard_limit_remaining_format">%1$d left before limit · %2$d%% remaining</string>
+    <string name="dashboard_limit_over_format">Daily limit reached (%1$d / %2$d)</string>
+    <string name="dashboard_tracking_apps_ready">Tracking Instagram, Lite &amp; YouTube</string>
+    <string name="dashboard_rc_subtitle">A quiet nudge at milestones</string>
     <string name="dashboard_last_7_days">Last 7 days</string>
     <string name="dashboard_btn_history">View History</string>
     <string name="dashboard_btn_settings">Settings</string>
@@ -86,28 +91,35 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_tracking">Tracking</string>
-    <string name="settings_tracking_enabled">Enable Reel tracking</string>
-    <string name="settings_overlay_enabled">Show floating counter on Reels</string>
+    <string name="settings_section_tracking">TRACKING</string>
+    <string name="settings_tracking_enabled">Count Reels</string>
+    <string name="settings_overlay_enabled">Floating counter</string>
     <string name="settings_overlay_position">Counter position</string>
     <string name="settings_pos_top_left">Top left</string>
     <string name="settings_pos_top_right">Top right</string>
     <string name="settings_pos_mid_left">Middle left</string>
-    <string name="settings_pos_lower_left">Lower left (above captions)</string>
-    <string name="settings_daily_limit">Daily Reel limit (0 = off)</string>
-    <string name="settings_daily_limit_save">Save limit</string>
+    <string name="settings_pos_lower_left">Lower left</string>
+    <string name="settings_daily_limit">Daily limit</string>
+    <string name="settings_daily_limit_dialog_label">Daily Reel limit (0 = off)</string>
+    <string name="settings_daily_limit_off">Off</string>
+    <string name="settings_daily_limit_value">%1$d Reels</string>
+    <string name="settings_daily_limit_save">Save</string>
     <string name="settings_daily_limit_saved">Daily limit updated.</string>
-    <string name="settings_inactivity_label">Inactivity threshold</string>
+    <string name="settings_inactivity_label">Pause active time</string>
+    <string name="settings_inactivity_subtitle">When you stop touching the screen</string>
+    <string name="settings_inactivity_short">%1$ds</string>
     <string name="settings_inactivity_value_format">%1$d seconds</string>
     <string name="settings_inactivity_help">A long Reel watched without touching or scrolling stops counting as active time after this threshold. Session time continues until you leave Reels.</string>
-    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
     <string name="settings_theme_label">Theme</string>
-    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_section_permissions">Permissions &amp; help</string>
+    <string name="settings_section_permissions">PERMISSIONS AND HELP</string>
+    <string name="settings_accessibility_access">Accessibility access</string>
+    <string name="settings_trouble_turning_on">Trouble turning it on?</string>
     <string name="settings_btn_open_accessibility">Open Accessibility settings</string>
-    <string name="settings_section_data">Data &amp; privacy</string>
+    <string name="settings_section_data">DATA AND PRIVACY</string>
     <string name="settings_btn_clear_history">Clear history</string>
     <string name="settings_clear_title">Clear all history?</string>
     <string name="settings_clear_message">This permanently deletes all saved daily statistics and Reality Check state from this device. Settings are kept.</string>
@@ -192,4 +204,58 @@
     <string name="settings_rc_perm_denied_toast">Notification permission denied. Reality Checks will still appear briefly on the counter.</string>
     <string name="settings_rc_allow_notif">Allow pop-up notifications</string>
     <string name="settings_rc_open_notif_settings">Open notification settings</string>
+
+    <!-- Focus Lock (Instagram-wide App Lock) -->
+    <string name="settings_section_focus_lock">FOCUS LOCK</string>
+    <string name="focus_lock_setting_title">Focus Lock</string>
+    <string name="focus_lock_setting_subtitle">Lock Instagram, Instagram Lite &amp; YouTube after daily allowance (4:00 AM cycle)</string>
+    <string name="focus_lock_release_unavailable">Focus Lock is awaiting final device verification before enabling in release builds.</string>
+    <string name="focus_lock_exclude_youtube_title">Exclude YouTube from lock</string>
+    <string name="focus_lock_exclude_youtube_subtitle">Only Instagram &amp; Instagram Lite are locked; YouTube keeps working</string>
+    <string name="focus_lock_status_locked_ig_only">Instagram &amp; Instagram Lite are locked by ScrollLess.</string>
+    <string name="focus_lock_allowance_label">Daily Reels &amp; Shorts allowance</string>
+    <string name="focus_lock_allowance_value">%1$d min</string>
+    <string name="focus_lock_cycle_note">Focus Lock cycle runs 4:00 AM – 4:00 AM local time (separate from midnight usage history).</string>
+    <string name="focus_lock_open_screen">Open Focus Lock screen</string>
+    <string name="focus_lock_pending_format">Pending at 4:00 AM reset: %1$s</string>
+    <string name="focus_lock_cancel_pending">Cancel pending change</string>
+    <string name="focus_lock_withdraw_btn">Withdraw Focus Lock consent</string>
+    <string name="focus_lock_withdraw_msg">This immediately disables Focus Lock, removes any lock overlay, and restores normal access to Instagram, Instagram Lite, and YouTube. Your usage history is kept.</string>
+    <string name="focus_lock_disable_deferred_title">Turn off Focus Lock?</string>
+    <string name="focus_lock_disable_deferred">Scheduled off at the next 4:00 AM reset.\n\nTo turn Focus Lock off and unlock all apps right now, tap "Turn off now" (withdraws Focus Lock consent; history is kept).</string>
+    <string name="focus_lock_disable_now_btn">Turn off now</string>
+    <string name="focus_lock_wait_reset_btn">Wait until 4:00 AM</string>
+    <string name="focus_lock_tracking_deferred_title">Tracking stays on for Focus Lock</string>
+    <string name="focus_lock_tracking_deferred">Tracking turns off at the next 4:00 AM reset while Focus Lock is active.\n\nTo stop immediately, tap Withdraw Focus Lock consent below.</string>
+    <string name="focus_lock_fallback_warning">The lock overlay could not be displayed reliably. ScrollLess used the Home safety fallback and did not force-stop the app.</string>
+    <string name="focus_lock_clock_unverified">Device time could not be verified. Reset paused safely until a credible 4:00 AM boundary.</string>
+
+    <string name="focus_lock_disclosure_title">Focus Lock disclosure</string>
+    <string name="focus_lock_disclosure_body">ScrollLess uses Android\'s Accessibility Service to identify which app is open and read screen layout inside Instagram, Instagram Lite, and YouTube so it can detect Reels and Shorts, count them, and measure your active time.\n\nIf you enable Focus Lock, ScrollLess will restrict the entire Instagram, Instagram Lite, and YouTube apps after your chosen daily Reels &amp; Shorts allowance is exhausted. This includes Reels, Shorts, Feed, Stories, Explore, Messages, Profiles, Subscriptions, and other sections.\n\nScrollLess does not close or force-stop those apps. It displays its own lock screen over them when supported. If that cannot be done reliably, it may return you to the Android Home screen.\n\nYour data stays on this device and is not shared. You can withdraw consent at any time in ScrollLess Settings.</string>
+    <string name="focus_lock_warning_5m">5 minutes left</string>
+
+    <string name="focus_lock_title">Time for a break.</string>
+    <string name="focus_lock_description">You\'ve reached your daily Reels &amp; Shorts allowance.</string>
+    <string name="focus_lock_status_locked">Instagram, Instagram Lite &amp; YouTube are locked by ScrollLess.</string>
+    <string name="focus_lock_status_locked_all">Instagram, Instagram Lite &amp; YouTube are locked by ScrollLess.</string>
+    <string name="focus_lock_status_locked_format">%1$s is locked by ScrollLess.</string>
+    <string name="focus_lock_unlocked_title">Apps are available again.</string>
+    <string name="focus_lock_unlocked_desc">Reward budget remaining (active Reels &amp; Shorts time only): %1$s</string>
+    <string name="focus_lock_btn_done">Done</string>
+    <string name="focus_lock_btn_open_instagram">Open Instagram</string>
+    <string name="focus_lock_btn_open_app_format">Open %1$s</string>
+    <string name="focus_lock_btn_earn_10">Earn 10 minutes</string>
+    <string name="focus_lock_btn_emergency">Emergency access</string>
+    <string name="focus_lock_btn_settings">ScrollLess Settings</string>
+    <string name="focus_lock_next_reset_format">Next reset: %1$s (4:00 AM cycle)</string>
+    <string name="focus_lock_puzzles_left_format">Puzzle unlocks left: %1$d / %2$d</string>
+    <string name="focus_lock_emergency_available">Emergency access: Available (5 min)</string>
+    <string name="focus_lock_emergency_used">Emergency access: Used for this cycle</string>
+    <string name="focus_lock_cooldown_format">Try again in %1$ds</string>
+    <string name="focus_lock_emergency_title">Emergency access?</string>
+    <string name="focus_lock_emergency_message">This will unlock Instagram, Instagram Lite, and YouTube until you have watched 5 more minutes of Reels or Shorts. Your daily allowance will not reset, and this bypass can only be used once per day.</string>
+    <string name="focus_lock_emergency_confirm">Continue for 5 more minutes</string>
+    <string name="focus_lock_not_locked_status">Supported apps are currently open. %1$s remaining in today\'s 4:00 AM cycle.</string>
+    <string name="focus_lock_open_ig_error">Instagram is not installed on this device.</string>
+    <string name="focus_lock_open_app_error_format">%1$s is not installed on this device.</string>
 </resources>

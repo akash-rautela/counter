@@ -123,10 +123,10 @@ class HistoryActivity : AppCompatActivity() {
 
     private fun applySelectedStyle(button: Button, selected: Boolean) {
         if (selected) {
-            button.setBackgroundColor(ContextCompat.getColor(this, R.color.sl_accent))
+            button.backgroundTintList = ContextCompat.getColorStateList(this, R.color.sl_accent)
             button.setTextColor(ContextCompat.getColor(this, R.color.sl_on_accent))
         } else {
-            button.setBackgroundColor(ContextCompat.getColor(this, R.color.sl_surface))
+            button.backgroundTintList = ContextCompat.getColorStateList(this, R.color.sl_surface)
             button.setTextColor(ContextCompat.getColor(this, R.color.sl_text_primary))
         }
     }

@@ -20,7 +20,8 @@ class SessionManager(
     private val statsDao: StatsDao,
     private val appPreferences: AppPreferences,
     private val recoveryState: RecoveryState,
-    private val clock: Clock = SystemClockProvider()
+    private val clock: Clock = SystemClockProvider(),
+    private val onActiveTimeFlushed: ((activeDeltaMs: Long) -> Unit)? = null
 ) {
     private val mutex = Mutex()
     private val timeTracker = TimeTracker()
@@ -265,6 +266,9 @@ class SessionManager(
                 activeDeltaMs = activeSegments[date] ?: 0L,
                 sessionDeltaMs = sessionSegments[date] ?: 0L
             )
+        }
+        if (delta.activeMs > 0L) {
+            onActiveTimeFlushed?.invoke(delta.activeMs)
         }
     }
 

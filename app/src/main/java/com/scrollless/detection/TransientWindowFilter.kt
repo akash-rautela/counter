@@ -18,11 +18,18 @@ object TransientWindowFilter {
     fun isTransient(
         context: Context,
         packageName: String?,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
+        className: String? = null
     ): Boolean {
         if (packageName.isNullOrBlank()) return true
-        // Treat our own overlay windows as transient, but switching to our full-screen activity leaves Instagram.
-        if (packageName == context.packageName) return !isFullScreen
+        // Treat our own overlay windows as transient, but switching to any ScrollLess Activity
+        // leaves Instagram/Lite/YouTube even if Android 15 edge-to-edge reports isFullScreen=false.
+        if (packageName == context.packageName) {
+            val isScrollLessActivity = className != null &&
+                className.startsWith(context.packageName) &&
+                className.endsWith("Activity")
+            return !isFullScreen && !isScrollLessActivity
+        }
         if (packageName in staticTransientPackages) return true
 
         val defaultImePackage = getDefaultImePackage(context)

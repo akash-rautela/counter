@@ -47,6 +47,14 @@
             android:name=".ui.settings.SettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.focus.FocusLockActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".puzzles.ui.PuzzleHostActivity"
+            android:exported="false" />
+
         <service
             android:name=".detection.ReelAccessibilityService"
             android:exported="false"

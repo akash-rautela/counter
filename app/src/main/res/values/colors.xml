@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme tokens (Section 1 & 2) -->
-    <color name="sl_background">#F7F6FA</color>
+    <!-- Light theme tokens (matched to ScrollLess design) -->
+    <color name="sl_background">#F2F2F7</color>
     <color name="sl_surface">#FFFFFF</color>
-    <color name="sl_text_primary">#1A1724</color>
-    <color name="sl_text_secondary">#615C70</color>
-    <color name="sl_accent">#6A4FC9</color>
+    <color name="sl_card_stroke">#E5E5EA</color>
+    <color name="sl_icon_bg">#F2F2F7</color>
+    <color name="sl_text_primary">#111113</color>
+    <color name="sl_text_secondary">#6E6E73</color>
+    <color name="sl_accent">#4F46E5</color>
     <color name="sl_on_accent">#FFFFFF</color>
-    <color name="sl_divider">#E4E0EE</color>
-    <color name="sl_status_ok">#1E6B45</color>
-    <color name="sl_status_warn">#8A4B00</color>
-    <color name="sl_danger">#B3261E</color>
+    <color name="sl_divider">#E5E5EA</color>
+    <color name="sl_switch_track_off">#D1D1D6</color>
+    <color name="sl_status_ok">#22C55E</color>
+    <color name="sl_status_ok_text">#16A34A</color>
+    <color name="sl_status_warn">#D97706</color>
+    <color name="sl_danger">#DC2626</color>
 
     <!-- Floating counter overlay -->
-    <color name="sl_overlay_bg">#D9171522</color>
-    <color name="sl_overlay_stroke">#66B9A5FF</color>
-    <color name="sl_overlay_text">#F7F6FA</color>
-    <color name="sl_overlay_rc_text">#FFD9C8FF</color>
-    <color name="sl_overlay_limit_bg">#E6B3261E</color>
+    <color name="sl_overlay_bg">#E6121214</color>
+    <color name="sl_overlay_stroke">#806366F1</color>
+    <color name="sl_overlay_text">#F5F5F7</color>
+    <color name="sl_overlay_rc_text">#FFC7C9FF</color>
+    <color name="sl_overlay_limit_bg">#E6DC2626</color>
     <color name="sl_overlay_limit_stroke">#99FFFFFF</color>
     <color name="sl_overlay_limit_text">#FFFFFF</color>
 </resources>

@@ -16,18 +16,26 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.scrollless.R
 import com.scrollless.database.AppDatabase
+import com.scrollless.database.FocusState
 import com.scrollless.debug.InspectorBridge
+import com.scrollless.focus.FocusLockEngine
+import com.scrollless.focus.FocusLockManager
+import com.scrollless.focus.FocusLockState
 import com.scrollless.notifications.RealityCheckDecision
 import com.scrollless.notifications.RealityCheckEngine
 import com.scrollless.notifications.RealityCheckNotifier
 import com.scrollless.notifications.RealityCheckStateStore
+import com.scrollless.overlay.FocusLockOverlayManager
 import com.scrollless.overlay.OverlayManager
 import com.scrollless.preferences.AppPreferences
 import com.scrollless.preferences.RecoveryState
 import com.scrollless.preferences.UserSettings
 import com.scrollless.tracking.SessionManager
 import com.scrollless.tracking.SystemClockProvider
+import com.scrollless.ui.focus.FocusLockActivity
+import com.scrollless.ui.settings.SettingsActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,9 +69,14 @@ class ReelAccessibilityService : AccessibilityService() {
     private lateinit var sessionManager: SessionManager
     private lateinit var overlayManager: OverlayManager
     private lateinit var realityCheckStateStore: RealityCheckStateStore
+    private lateinit var focusLockManager: FocusLockManager
+    private lateinit var focusLockOverlayManager: FocusLockOverlayManager
 
     @Volatile
     private var currentSettings: UserSettings = UserSettings()
+
+    @Volatile
+    private var currentFocusState: FocusState = FocusState()
 
     @Volatile
     private var lastClassificationCanCount: Boolean = false
@@ -77,6 +90,18 @@ class ReelAccessibilityService : AccessibilityService() {
     @Volatile
     private var lastLoggedYtFingerprint: String? = null
 
+    @Volatile
+    private var homeFallbackFiredThisEntry: Boolean = false
+
+    @Volatile
+    private var lockScreenLaunchedThisEntry: Boolean = false
+
+    @Volatile
+    private var suppressFocusOverlayUntilElapsedMs: Long = 0L
+
+    @Volatile
+    private var warningBannerActiveUntilMs: Long = 0L
+
     private var isSubscribedToInstagramEvents: Boolean = false
     private var screenOffReceiverRegistered: Boolean = false
     private var pendingInspectionRunnable: Runnable? = null
@@ -84,6 +109,9 @@ class ReelAccessibilityService : AccessibilityService() {
     private var pendingCandidateTimeoutRunnable: Runnable? = null
     private var pendingRealityCheckRunnable: Runnable? = null
     private var pendingCounterLineClearRunnable: Runnable? = null
+    private var pendingFocusGraceRunnable: Runnable? = null
+    private var pendingCycleBoundaryRunnable: Runnable? = null
+    private var pendingLockScreenLaunchRunnable: Runnable? = null
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -98,13 +126,56 @@ class ReelAccessibilityService : AccessibilityService() {
         appPreferences = AppPreferences(applicationContext)
         val recoveryState = RecoveryState(applicationContext)
         val statsDao = AppDatabase.getInstance(applicationContext).statsDao()
-        sessionManager = SessionManager(statsDao, appPreferences, recoveryState, clock)
+        focusLockManager = FocusLockManager.getInstance(applicationContext)
+        sessionManager = SessionManager(
+            statsDao = statsDao,
+            appPreferences = appPreferences,
+            recoveryState = recoveryState,
+            clock = clock,
+            onActiveTimeFlushed = { activeDeltaMs ->
+                if (FocusLockEngine.isTargetPackage(
+                        activeTrackedPackage,
+                        currentSettings.focusExcludeYouTube
+                    ) && activeDeltaMs > 0L
+                ) {
+                    serviceScope.launch {
+                        handleFocusActiveTimeDelta(activeDeltaMs)
+                    }
+                }
+            }
+        )
         overlayManager = OverlayManager(this)
+        focusLockOverlayManager = FocusLockOverlayManager(
+            serviceContext = this,
+            onDonePressed = {
+                suppressFocusOverlayUntilElapsedMs = clock.elapsedRealtimeMs() + 1_500L
+                focusLockOverlayManager.hide(delayAudioReleaseMs = 800L)
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            },
+            onEarnPressed = {
+                openFocusActivity(FocusLockActivity.ACTION_START_PUZZLE)
+            },
+            onEmergencyPressed = {
+                openFocusActivity(FocusLockActivity.ACTION_REQUEST_EMERGENCY)
+            },
+            onSettingsPressed = {
+                openSettingsFromLockOverlay()
+            }
+        )
         realityCheckStateStore = RealityCheckStateStore(applicationContext)
         RealityCheckNotifier.ensureChannel(applicationContext)
 
         serviceScope.launch {
             sessionManager.recoverAfterRestart()
+            currentFocusState = focusLockManager.getReconciledState()
+            launch {
+                focusLockManager.observeState().collect { fState ->
+                    currentFocusState = fState
+                    mainHandler.post {
+                        syncFocusOverlayForCurrentState()
+                    }
+                }
+            }
             appPreferences.settingsFlow.collect { settings ->
                 currentSettings = settings
                 sessionManager.setInactivityThresholdSec(settings.inactivityThresholdSec)
@@ -113,6 +184,7 @@ class ReelAccessibilityService : AccessibilityService() {
                     if (!settings.realityChecksEnabled) {
                         cancelPendingRealityCheck()
                     }
+                    syncFocusOverlayForCurrentState()
                     if (!settings.isTrackingEffective) {
                         handleHardExitToIdle()
                     } else if (!settings.overlayEnabled) {
@@ -156,8 +228,25 @@ class ReelAccessibilityService : AccessibilityService() {
             if (!DetectionSignatures.isSupportedPackage(eventPkg)) return
 
             activeTrackedPackage = eventPkg
+            homeFallbackFiredThisEntry = false
+            lockScreenLaunchedThisEntry = false
             stateMachine.onEvent(StateEvent.InstagramOpened)
             setInstagramEventSubscription(true)
+            if (FocusLockEngine.isTargetPackage(eventPkg, currentSettings.focusExcludeYouTube)) {
+                serviceScope.launch {
+                    val fState = focusLockManager.getReconciledState()
+                    currentFocusState = fState
+                    mainHandler.post {
+                        if (FocusLockEngine.isTargetPackage(
+                                activeTrackedPackage,
+                                currentSettings.focusExcludeYouTube
+                            ) && isFocusLockBlockingNow(fState)
+                        ) {
+                            enforceFocusLockOverlay(fState)
+                        }
+                    }
+                }
+            }
             val summary = summarizeEvent(event)
             scheduleInspection(summary, immediate = true)
             return
@@ -173,7 +262,7 @@ class ReelAccessibilityService : AccessibilityService() {
         if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             !DetectionSignatures.isSupportedPackage(eventPkg)
         ) {
-            if (TransientWindowFilter.isTransient(this, eventPkg, event.isFullScreen)) {
+            if (TransientWindowFilter.isTransient(this, eventPkg, event.isFullScreen, event.className?.toString())) {
                 stateMachine.onEvent(StateEvent.TransientWindow)
                 if (eventPkg == SystemShadeDetector.SYSTEM_UI_PACKAGE) {
                     updateShadeVisibility()
@@ -188,14 +277,23 @@ class ReelAccessibilityService : AccessibilityService() {
             return
         }
 
-        // Handle direct switch between Instagram and Instagram Lite cleanly.
+        // Handle direct switch between Instagram, Instagram Lite, and YouTube cleanly.
         if (eventPkg != activeTrackedPackage) {
             cancelPendingCandidateConfirm()
             cancelPendingCandidateTimeout()
             lastClassificationCanCount = false
+            homeFallbackFiredThisEntry = false
+            lockScreenLaunchedThisEntry = false
+            cancelPendingLockScreenLaunch()
+            focusLockOverlayManager.hide()
             transitionDetector.resetViewerState()
             overlayManager.hide()
             activeTrackedPackage = eventPkg
+            if (FocusLockEngine.isTargetPackage(eventPkg, currentSettings.focusExcludeYouTube) &&
+                isFocusLockBlockingNow(currentFocusState)
+            ) {
+                enforceFocusLockOverlay(currentFocusState)
+            }
         }
 
         val summary = summarizeEvent(event)
@@ -317,6 +415,7 @@ class ReelAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         cleanup()
         overlayManager.destroy()
+        focusLockOverlayManager.destroy()
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -326,18 +425,31 @@ class ReelAccessibilityService : AccessibilityService() {
         cancelPendingCandidateConfirm()
         cancelPendingCandidateTimeout()
         cancelPendingRealityCheck()
+        cancelFocusTimers()
+        val wasTrackedTarget = FocusLockEngine.isTargetPackage(
+            activeTrackedPackage,
+            currentSettings.focusExcludeYouTube
+        )
         lastClassificationCanCount = false
         activeTrackedPackage = null
         isShadeVisible = false
+        homeFallbackFiredThisEntry = false
+        lockScreenLaunchedThisEntry = false
+        suppressFocusOverlayUntilElapsedMs = 0L
         lastLoggedYtFingerprint = null
         transitionDetector.resetViewerState()
         stateMachine.onEvent(StateEvent.InstagramLeft)
         setInstagramEventSubscription(false)
         overlayManager.hide()
+        focusLockOverlayManager.hide(delayAudioReleaseMs = 700L)
         LiveDetectionState.resetToIdle()
         serviceScope.launch {
             sessionManager.onSessionHardClose()
             discardPendingRealityChecks()
+            if (wasTrackedTarget) {
+                val updated = focusLockManager.onGraceEndedEarly()
+                currentFocusState = updated
+            }
         }
     }
 
@@ -346,10 +458,14 @@ class ReelAccessibilityService : AccessibilityService() {
         cancelPendingCandidateConfirm()
         cancelPendingCandidateTimeout()
         cancelPendingRealityCheck()
+        cancelFocusTimers()
         unregisterScreenOffReceiver()
         overlayManager.hide()
+        focusLockOverlayManager.hide()
         activeTrackedPackage = null
         isShadeVisible = false
+        homeFallbackFiredThisEntry = false
+        lockScreenLaunchedThisEntry = false
         transitionDetector.resetViewerState()
         stateMachine.reset()
         LiveDetectionState.updateServiceConnected(false)
@@ -494,6 +610,205 @@ class ReelAccessibilityService : AccessibilityService() {
         }
     }
 
+    private suspend fun handleFocusActiveTimeDelta(activeDeltaMs: Long) {
+        val result = focusLockManager.onActiveReelsTimeDelta(activeDeltaMs)
+        currentFocusState = result.state
+        mainHandler.post {
+            if (result.emitWarning) {
+                showFocusWarning()
+            }
+            val stateEnum = FocusLockState.fromName(result.state.currentState)
+            if (stateEnum == FocusLockState.PENDING_LOCK) {
+                scheduleFocusGraceExpiry(result.state.graceRemaining)
+            } else {
+                cancelFocusGraceTimer()
+            }
+            scheduleCycleBoundaryCheck()
+            syncFocusOverlayForCurrentState()
+        }
+    }
+
+    private fun showFocusWarning() {
+        val msg = getString(R.string.focus_lock_warning_5m)
+        warningBannerActiveUntilMs = clock.elapsedRealtimeMs() + 4_000L
+        if (currentSettings.overlayEnabled && stateMachine.state == DetectionState.REELS_ACTIVE) {
+            overlayManager.showOrUpdate(
+                count = sessionManager.cachedTodayCount,
+                dailyLimit = currentSettings.dailyLimit,
+                positionPreset = currentSettings.overlayPosition,
+                realityCheckLine = msg
+            )
+            scheduleCounterLineClear()
+        }
+    }
+
+    private fun isFocusLockBlockingNow(fState: FocusState): Boolean {
+        return fState.focusLockEnabled &&
+            fState.consentVersion >= FocusState.CURRENT_FOCUS_CONSENT_VERSION &&
+            FocusLockState.fromName(fState.currentState).isInstagramLocked
+    }
+
+    private fun syncFocusOverlayForCurrentState() {
+        val fState = currentFocusState
+        val onTargetApp = FocusLockEngine.isTargetPackage(
+            activeTrackedPackage,
+            currentSettings.focusExcludeYouTube
+        )
+        if (onTargetApp && isFocusLockBlockingNow(fState) && !isShadeVisible) {
+            enforceFocusLockOverlay(fState)
+        } else {
+            focusLockOverlayManager.hide()
+        }
+    }
+
+    private fun enforceFocusLockOverlay(fState: FocusState) {
+        if (isShadeVisible || focusLockOverlayManager.isInCallOrRinging()) {
+            cancelPendingLockScreenLaunch()
+            focusLockOverlayManager.hide()
+            return
+        }
+        if (clock.elapsedRealtimeMs() < suppressFocusOverlayUntilElapsedMs) {
+            return
+        }
+        overlayManager.hide()
+        val attached = focusLockOverlayManager.showOrUpdate(
+            state = fState,
+            nowWallMs = clock.wallClockMs(),
+            lockedPackage = activeTrackedPackage
+        )
+        if (!attached) {
+            // Section 8 safety fallback: invoke GLOBAL_ACTION_HOME at most ONCE per foreground entry.
+            if (!homeFallbackFiredThisEntry) {
+                homeFallbackFiredThisEntry = true
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                serviceScope.launch { focusLockManager.setOverlayFallbackActive(true) }
+            }
+            return
+        }
+        if (fState.overlayFallbackActive) {
+            serviceScope.launch { focusLockManager.setOverlayFallbackActive(false) }
+        }
+        // Pause media immediately and bring the real ScrollLess FocusLockActivity to the front
+        // so Android calls onPause()/onStop() on Instagram/Lite/YouTube and ACTUALLY stops
+        // background Reels/Shorts playback and audio.
+        if (!lockScreenLaunchedThisEntry) {
+            lockScreenLaunchedThisEntry = true
+            focusLockOverlayManager.pausePlaybackBehindOverlay()
+            val delayMs = if (activeTrackedPackage == DetectionSignatures.YOUTUBE_PACKAGE) 200L else 100L
+            scheduleLockScreenLaunch(delayMs)
+        }
+    }
+
+    private fun scheduleLockScreenLaunch(delayMs: Long) {
+        cancelPendingLockScreenLaunch()
+        val runnable = Runnable {
+            pendingLockScreenLaunchRunnable = null
+            val pkg = activeTrackedPackage ?: return@Runnable
+            if (!FocusLockEngine.isTargetPackage(pkg, currentSettings.focusExcludeYouTube)) return@Runnable
+            if (!isFocusLockBlockingNow(currentFocusState)) return@Runnable
+            if (isShadeVisible || focusLockOverlayManager.isInCallOrRinging()) return@Runnable
+            if (clock.elapsedRealtimeMs() < suppressFocusOverlayUntilElapsedMs) return@Runnable
+            openFocusActivity(action = null, handoffDelayMs = 150L)
+        }
+        pendingLockScreenLaunchRunnable = runnable
+        mainHandler.postDelayed(runnable, delayMs)
+    }
+
+    private fun cancelPendingLockScreenLaunch() {
+        pendingLockScreenLaunchRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingLockScreenLaunchRunnable = null
+    }
+
+    private fun scheduleFocusGraceExpiry(delayMs: Long) {
+        cancelFocusGraceTimer()
+        val safeDelay = delayMs.coerceIn(1_000L, FocusState.GRACE_DURATION_MS)
+        val runnable = Runnable {
+            pendingFocusGraceRunnable = null
+            serviceScope.launch {
+                val updated = focusLockManager.onGraceTimerFired()
+                currentFocusState = updated
+                mainHandler.post { syncFocusOverlayForCurrentState() }
+            }
+        }
+        pendingFocusGraceRunnable = runnable
+        mainHandler.postDelayed(runnable, safeDelay)
+    }
+
+    private fun cancelFocusGraceTimer() {
+        pendingFocusGraceRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingFocusGraceRunnable = null
+    }
+
+    private fun scheduleCycleBoundaryCheck() {
+        pendingCycleBoundaryRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingCycleBoundaryRunnable = null
+        if (!currentFocusState.focusLockEnabled || stateMachine.state != DetectionState.REELS_ACTIVE) return
+        val nowWall = clock.wallClockMs()
+        val nextReset = FocusLockEngine.computeNextResetWallMs(nowWall, clock.zoneId())
+        val delay = (nextReset - nowWall).coerceAtLeast(1_000L)
+        if (delay > 24L * 3600_000L) return
+        val runnable = Runnable {
+            pendingCycleBoundaryRunnable = null
+            serviceScope.launch {
+                val updated = focusLockManager.getReconciledState()
+                currentFocusState = updated
+                mainHandler.post { syncFocusOverlayForCurrentState() }
+            }
+        }
+        pendingCycleBoundaryRunnable = runnable
+        mainHandler.postDelayed(runnable, delay)
+    }
+
+    private fun cancelFocusTimers() {
+        cancelFocusGraceTimer()
+        cancelPendingLockScreenLaunch()
+        pendingCycleBoundaryRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingCycleBoundaryRunnable = null
+    }
+
+    private fun openSettingsFromLockOverlay() {
+        cancelPendingLockScreenLaunch()
+        // Suppress overlay re-attachment while SettingsActivity opens so a single tap always works.
+        suppressFocusOverlayUntilElapsedMs = clock.elapsedRealtimeMs() + 1_800L
+        try {
+            startActivity(
+                Intent(this, SettingsActivity::class.java)
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    )
+            )
+        } catch (_: Exception) {
+            // Safe ignore if activity launch is blocked.
+        }
+        // Keep overlay shielding briefly during transition (zero flicker back to Instagram),
+        // then remove while holding audio focus so background Reels remain paused.
+        focusLockOverlayManager.hideWithHandoff(hideDelayMs = 150L, audioReleaseDelayMs = 800L)
+    }
+
+    private fun openFocusActivity(action: String?, handoffDelayMs: Long = 150L) {
+        cancelPendingLockScreenLaunch()
+        val pkg = activeTrackedPackage
+        suppressFocusOverlayUntilElapsedMs = clock.elapsedRealtimeMs() + 1_800L
+        try {
+            val intent = Intent(this, FocusLockActivity::class.java)
+                .putExtra(FocusLockActivity.EXTRA_TARGET_PACKAGE, pkg)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
+            if (action != null) {
+                intent.putExtra(FocusLockActivity.EXTRA_ACTION, action)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            // Safe ignore if Android blocks activity launch.
+        }
+        focusLockOverlayManager.hideWithHandoff(hideDelayMs = handoffDelayMs, audioReleaseDelayMs = 800L)
+    }
+
     private fun onConfirmedEnterReels() {
         serviceScope.launch {
             sessionManager.onEnteredReels()
@@ -510,6 +825,10 @@ class ReelAccessibilityService : AccessibilityService() {
         cancelPendingCandidateConfirm()
         cancelPendingCandidateTimeout()
         cancelPendingRealityCheck()
+        val wasTrackedTarget = FocusLockEngine.isTargetPackage(
+            activeTrackedPackage,
+            currentSettings.focusExcludeYouTube
+        )
         lastClassificationCanCount = false
         lastLoggedYtFingerprint = null
         transitionDetector.resetViewerState()
@@ -518,13 +837,33 @@ class ReelAccessibilityService : AccessibilityService() {
         serviceScope.launch {
             sessionManager.onLeftReels()
             discardPendingRealityChecks()
+            if (wasTrackedTarget) {
+                val updated = focusLockManager.onGraceEndedEarly()
+                currentFocusState = updated
+                mainHandler.post { syncFocusOverlayForCurrentState() }
+            }
         }
     }
 
     private fun handleTransitionSignal(signal: TransitionSignal) {
         when (signal) {
             is TransitionSignal.InitialReel -> scheduleReelConfirmation(signal.reelKey)
-            is TransitionSignal.NewReel -> scheduleReelConfirmation(signal.reelKey)
+            is TransitionSignal.NewReel -> {
+                scheduleReelConfirmation(signal.reelKey)
+                // Section 7: confirmed swipe ends PENDING_LOCK grace immediately.
+                if (FocusLockEngine.isTargetPackage(
+                        activeTrackedPackage,
+                        currentSettings.focusExcludeYouTube
+                    ) &&
+                    FocusLockState.fromName(currentFocusState.currentState) == FocusLockState.PENDING_LOCK
+                ) {
+                    serviceScope.launch {
+                        val updated = focusLockManager.onGraceEndedEarly()
+                        currentFocusState = updated
+                        mainHandler.post { syncFocusOverlayForCurrentState() }
+                    }
+                }
+            }
             is TransitionSignal.BackwardOrSeen -> {
                 cancelPendingCandidateConfirm()
                 sessionManager.cancelPendingReel()
@@ -645,6 +984,10 @@ class ReelAccessibilityService : AccessibilityService() {
 
                 mainHandler.post {
                     cancelPendingRealityCheck()
+                    // Section 7: Focus Lock "5 minutes left" warning has higher priority than Reality Checks.
+                    if (clock.elapsedRealtimeMs() < warningBannerActiveUntilMs) {
+                        return@post
+                    }
                     if (decision.showCounterLine &&
                         currentSettings.overlayEnabled &&
                         stateMachine.state == DetectionState.REELS_ACTIVE
@@ -769,11 +1112,19 @@ class ReelAccessibilityService : AccessibilityService() {
         if (shadeNowOpen) {
             cancelPendingRealityCheck()
             overlayManager.setTemporarilyHidden(true)
+            focusLockOverlayManager.hide()
             if (stateMachine.state == DetectionState.REELS_ACTIVE) {
                 serviceScope.launch { sessionManager.onPausedForSheet() }
             }
         } else {
-            if (stateMachine.state == DetectionState.REELS_ACTIVE &&
+            if (isFocusLockBlockingNow(currentFocusState) &&
+                FocusLockEngine.isTargetPackage(
+                    activeTrackedPackage,
+                    currentSettings.focusExcludeYouTube
+                )
+            ) {
+                enforceFocusLockOverlay(currentFocusState)
+            } else if (stateMachine.state == DetectionState.REELS_ACTIVE &&
                 currentSettings.isTrackingEffective
             ) {
                 if (currentSettings.overlayEnabled) {

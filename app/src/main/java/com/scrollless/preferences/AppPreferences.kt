@@ -30,7 +30,8 @@ data class UserSettings(
     val lastCleanupDate: String = "",
     val lastKnownWallClockMs: Long = 0L,
     val realityChecksEnabled: Boolean = true,
-    val notifPermissionAsked: Boolean = false
+    val notifPermissionAsked: Boolean = false,
+    val focusExcludeYouTube: Boolean = false
 ) {
     val hasConsent: Boolean get() = consentVersion >= AppPreferences.CURRENT_CONSENT_VERSION
     val isTrackingEffective: Boolean get() = hasConsent && trackingEnabled
@@ -56,7 +57,8 @@ class AppPreferences(private val context: Context) {
             lastCleanupDate = prefs[KEY_LAST_CLEANUP_DATE] ?: "",
             lastKnownWallClockMs = prefs[KEY_LAST_KNOWN_WALL_CLOCK_MS] ?: 0L,
             realityChecksEnabled = prefs[KEY_RC_ENABLED] ?: true,
-            notifPermissionAsked = prefs[KEY_NOTIF_PERM_ASKED] ?: false
+            notifPermissionAsked = prefs[KEY_NOTIF_PERM_ASKED] ?: false,
+            focusExcludeYouTube = prefs[KEY_FOCUS_EXCLUDE_YOUTUBE] ?: false
         )
     }
 
@@ -134,6 +136,10 @@ class AppPreferences(private val context: Context) {
         context.settingsDataStore.edit { it[KEY_NOTIF_PERM_ASKED] = true }
     }
 
+    suspend fun setFocusExcludeYouTube(exclude: Boolean) {
+        context.settingsDataStore.edit { it[KEY_FOCUS_EXCLUDE_YOUTUBE] = exclude }
+    }
+
     companion object {
         const val CURRENT_CONSENT_VERSION: Int = 1
         const val MIN_INACTIVITY_SEC: Int = 15
@@ -154,5 +160,6 @@ class AppPreferences(private val context: Context) {
         private val KEY_LAST_KNOWN_WALL_CLOCK_MS = longPreferencesKey("last_known_wall_clock_ms")
         private val KEY_RC_ENABLED = booleanPreferencesKey("rc_enabled")
         private val KEY_NOTIF_PERM_ASKED = booleanPreferencesKey("notif_perm_asked")
+        private val KEY_FOCUS_EXCLUDE_YOUTUBE = booleanPreferencesKey("focus_exclude_youtube")
     }
 }

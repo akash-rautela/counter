@@ -31,7 +31,14 @@ data class UserSettings(
     val lastKnownWallClockMs: Long = 0L,
     val realityChecksEnabled: Boolean = true,
     val notifPermissionAsked: Boolean = false,
-    val focusExcludeYouTube: Boolean = false
+    val focusExcludeYouTube: Boolean = false,
+    val customPrimaryColor: Int = AppPreferences.DEFAULT_CUSTOM_PRIMARY,
+    val customSecondaryColor: Int = AppPreferences.DEFAULT_CUSTOM_SECONDARY,
+    val customTertiaryColor: Int = AppPreferences.DEFAULT_CUSTOM_TERTIARY,
+    val bonesLastPose: String = "",
+    val bonesVisitCount: Int = 0,
+    val puzzleLastStartLineIdx: Int = -1,
+    val puzzleLastFailLineIdx: Int = -1
 ) {
     val hasConsent: Boolean get() = consentVersion >= AppPreferences.CURRENT_CONSENT_VERSION
     val isTrackingEffective: Boolean get() = hasConsent && trackingEnabled
@@ -58,7 +65,14 @@ class AppPreferences(private val context: Context) {
             lastKnownWallClockMs = prefs[KEY_LAST_KNOWN_WALL_CLOCK_MS] ?: 0L,
             realityChecksEnabled = prefs[KEY_RC_ENABLED] ?: true,
             notifPermissionAsked = prefs[KEY_NOTIF_PERM_ASKED] ?: false,
-            focusExcludeYouTube = prefs[KEY_FOCUS_EXCLUDE_YOUTUBE] ?: false
+            focusExcludeYouTube = prefs[KEY_FOCUS_EXCLUDE_YOUTUBE] ?: false,
+            customPrimaryColor = prefs[KEY_CUSTOM_PRIMARY] ?: DEFAULT_CUSTOM_PRIMARY,
+            customSecondaryColor = prefs[KEY_CUSTOM_SECONDARY] ?: DEFAULT_CUSTOM_SECONDARY,
+            customTertiaryColor = prefs[KEY_CUSTOM_TERTIARY] ?: DEFAULT_CUSTOM_TERTIARY,
+            bonesLastPose = prefs[KEY_BONES_LAST_POSE] ?: "",
+            bonesVisitCount = prefs[KEY_BONES_VISIT_COUNT] ?: 0,
+            puzzleLastStartLineIdx = prefs[KEY_PUZZLE_LAST_START_LINE] ?: -1,
+            puzzleLastFailLineIdx = prefs[KEY_PUZZLE_LAST_FAIL_LINE] ?: -1
         )
     }
 
@@ -96,7 +110,7 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setThemePreference(theme: String) {
         val valid = when (theme) {
-            THEME_LIGHT, THEME_DARK, THEME_SYSTEM -> theme
+            THEME_LIGHT, THEME_DARK, THEME_SYSTEM, THEME_CUSTOM -> theme
             else -> THEME_SYSTEM
         }
         context.settingsDataStore.edit { it[KEY_THEME_PREFERENCE] = valid }
@@ -140,6 +154,30 @@ class AppPreferences(private val context: Context) {
         context.settingsDataStore.edit { it[KEY_FOCUS_EXCLUDE_YOUTUBE] = exclude }
     }
 
+    suspend fun setCustomThemeColors(primary: Int, secondary: Int, tertiary: Int) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_THEME_PREFERENCE] = THEME_CUSTOM
+            prefs[KEY_CUSTOM_PRIMARY] = primary
+            prefs[KEY_CUSTOM_SECONDARY] = secondary
+            prefs[KEY_CUSTOM_TERTIARY] = tertiary
+        }
+    }
+
+    suspend fun saveBonesVisitState(poseName: String, visitCount: Int) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_BONES_LAST_POSE] = poseName
+            prefs[KEY_BONES_VISIT_COUNT] = visitCount
+        }
+    }
+
+    suspend fun setPuzzleLastStartLineIdx(idx: Int) {
+        context.settingsDataStore.edit { it[KEY_PUZZLE_LAST_START_LINE] = idx }
+    }
+
+    suspend fun setPuzzleLastFailLineIdx(idx: Int) {
+        context.settingsDataStore.edit { it[KEY_PUZZLE_LAST_FAIL_LINE] = idx }
+    }
+
     companion object {
         const val CURRENT_CONSENT_VERSION: Int = 1
         const val MIN_INACTIVITY_SEC: Int = 15
@@ -147,6 +185,11 @@ class AppPreferences(private val context: Context) {
         const val THEME_SYSTEM: String = "system"
         const val THEME_LIGHT: String = "light"
         const val THEME_DARK: String = "dark"
+        const val THEME_CUSTOM: String = "custom"
+
+        const val DEFAULT_CUSTOM_PRIMARY: Int = 0xFF171522.toInt()
+        const val DEFAULT_CUSTOM_SECONDARY: Int = 0xFF262238.toInt()
+        const val DEFAULT_CUSTOM_TERTIARY: Int = 0xFFB9A5FF.toInt()
 
         private val KEY_TRACKING_ENABLED = booleanPreferencesKey("tracking_enabled")
         private val KEY_OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
@@ -161,5 +204,12 @@ class AppPreferences(private val context: Context) {
         private val KEY_RC_ENABLED = booleanPreferencesKey("rc_enabled")
         private val KEY_NOTIF_PERM_ASKED = booleanPreferencesKey("notif_perm_asked")
         private val KEY_FOCUS_EXCLUDE_YOUTUBE = booleanPreferencesKey("focus_exclude_youtube")
+        private val KEY_CUSTOM_PRIMARY = intPreferencesKey("custom_theme_primary")
+        private val KEY_CUSTOM_SECONDARY = intPreferencesKey("custom_theme_secondary")
+        private val KEY_CUSTOM_TERTIARY = intPreferencesKey("custom_theme_tertiary")
+        private val KEY_BONES_LAST_POSE = stringPreferencesKey("bones_last_pose")
+        private val KEY_BONES_VISIT_COUNT = intPreferencesKey("bones_visit_count")
+        private val KEY_PUZZLE_LAST_START_LINE = intPreferencesKey("puzzle_last_start_line")
+        private val KEY_PUZZLE_LAST_FAIL_LINE = intPreferencesKey("puzzle_last_fail_line")
     }
 }

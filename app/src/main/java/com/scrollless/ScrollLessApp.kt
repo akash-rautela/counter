@@ -8,12 +8,12 @@ import kotlinx.coroutines.runBlocking
 class ScrollLessApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Apply persisted Light/Dark/System theme immediately before first Activity renders.
-        val theme = try {
-            runBlocking { AppPreferences(applicationContext).getSettings().themePreference }
+        // Apply persisted Light/Dark/System/Custom theme immediately before first Activity renders.
+        try {
+            val s = runBlocking { AppPreferences(applicationContext).getSettings() }
+            ThemeHelper.apply(s.themePreference, s.customPrimaryColor)
         } catch (_: Exception) {
-            AppPreferences.THEME_SYSTEM
+            ThemeHelper.apply(AppPreferences.THEME_SYSTEM)
         }
-        ThemeHelper.apply(theme)
     }
 }

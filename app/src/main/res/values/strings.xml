@@ -24,8 +24,8 @@
     <string name="onboarding_1_body">ScrollLess counts the Instagram Reels you watch and tracks how long you spend scrolling, so you can build calmer habits.\n\n• Automatically starts when you open Reels\n• Shows a tiny floating counter only on Reels\n• Tracks daily active and session time\n• Keeps 90 calendar days locally on your phone\n• Never blocks Instagram or sends data online</string>
 
     <string name="disclosure_title">Privacy &amp; Accessibility disclosure</string>
-    <string name="disclosure_body_permission">Android\'s Accessibility permission technically allows an app to read screen content. ScrollLess uses it strictly to detect whether Instagram Reels, Instagram Lite Reels, or YouTube Shorts is open and when you move to a new video.</string>
-    <string name="disclosure_body_privacy">• 100% offline: no INTERNET permission, no accounts, no analytics, no ads.\n• While Instagram, Instagram Lite, and YouTube are closed, ScrollLess checks only the foreground package name and ignores everything else.\n• Never saves screenshots, recordings, usernames, captions, messages, or video content.\n• Any comparison value used while scrolling stays in memory and is discarded when your session ends.\n• All app data is excluded from cloud backup and device transfer.</string>
+    <string name="disclosure_body_permission">Android\'s Accessibility permission technically allows an app to read screen content. ScrollLess uses it strictly to detect whether Instagram, Instagram Lite, or YouTube is open, count Reels/Shorts, measure active time, and (only if you enable Focus Lock) display ScrollLess\'s own lock screen after your daily allowance is used.</string>
+    <string name="disclosure_body_privacy">• 100% offline: no INTERNET permission, no accounts, no analytics, no ads.\n• Outside Instagram, Instagram Lite, and YouTube, ScrollLess checks only the foreground package name and ignores everything else.\n• Never saves screenshots, recordings, usernames, captions, messages, passwords, or video content.\n• Any comparison value used while scrolling stays in memory and is discarded when your session ends.\n• All statistics, Focus Lock state, and settings stay locally on this device and are excluded from cloud backup and device transfer.\n• Focus Lock is optional, requires separate consent, never force-stops apps, and can be turned off immediately by withdrawing consent in Settings.</string>
     <string name="disclosure_btn_agree">Agree</string>
     <string name="disclosure_btn_not_now">Not now</string>
     <string name="disclosure_declined_notice">Consent not given. ScrollLess will not track Reels or Shorts or open Accessibility settings.</string>
@@ -115,6 +115,17 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_custom">Custom</string>
+
+    <!-- Bones mascot speech bubbles (Puzzle Collection v2) -->
+    <string name="bones_hi_full">Hi, I\'m Bones</string>
+    <string name="bones_hi_short">Hi</string>
+    <string name="bones_not_today">Not today</string>
+    <string name="bones_puzzle_start_1">Do you really want to watch Reels?</string>
+    <string name="bones_puzzle_start_2">Is this what you came to do?</string>
+    <string name="bones_puzzle_start_3">You can do it. You can also walk away.</string>
+    <string name="bones_puzzle_fail_1">That was a tough one. Still want Reels?</string>
+    <string name="bones_puzzle_fail_2">A good moment to stop, if you like.</string>
     <string name="settings_section_permissions">PERMISSIONS AND HELP</string>
     <string name="settings_accessibility_access">Accessibility access</string>
     <string name="settings_trouble_turning_on">Trouble turning it on?</string>
@@ -129,7 +140,7 @@
     <string name="settings_btn_terms">Terms and Conditions</string>
     <string name="settings_terms_url">https://github.com/akash-rautela/counter/blob/main/TERMS_AND_CONDITIONS.md</string>
     <string name="settings_terms_error">No browser found to open Terms and Conditions.</string>
-    <string name="settings_made_by">Made by Akash Singh Rautela</string>
+    <string name="settings_made_by">Made by ASR</string>
     <string name="settings_btn_withdraw_consent">Withdraw consent</string>
     <string name="status_withdraw_confirm_title">Withdraw consent?</string>
     <string name="status_withdraw_confirm_message">ScrollLess will stop tracking immediately, hide the floating counter, and return to onboarding.</string>
@@ -193,7 +204,7 @@
     <!-- Reality Checks Settings -->
     <string name="settings_section_reality_checks">Reality Checks</string>
     <string name="settings_rc_enabled">Reality Checks</string>
-    <string name="settings_rc_hint">Brief line on the counter and a quiet pop-up notification at milestones (at least 25 min apart).</string>
+    <string name="settings_rc_hint">Brief line on the counter and a quiet pop-up notification at milestones (each new reminder replaces the previous one).</string>
     <string name="settings_rc_perm_allowed">Pop-up notifications: Allowed</string>
     <string name="settings_rc_perm_denied">Pop-up notifications off (counter line only)</string>
     <string name="settings_rc_perm_disabled">Pop-up notifications disabled in system settings (counter line only)</string>
@@ -231,7 +242,7 @@
     <string name="focus_lock_clock_unverified">Device time could not be verified. Reset paused safely until a credible 4:00 AM boundary.</string>
 
     <string name="focus_lock_disclosure_title">Focus Lock disclosure</string>
-    <string name="focus_lock_disclosure_body">ScrollLess uses Android\'s Accessibility Service to identify which app is open and read screen layout inside Instagram, Instagram Lite, and YouTube so it can detect Reels and Shorts, count them, and measure your active time.\n\nIf you enable Focus Lock, ScrollLess will restrict the entire Instagram, Instagram Lite, and YouTube apps after your chosen daily Reels &amp; Shorts allowance is exhausted. This includes Reels, Shorts, Feed, Stories, Explore, Messages, Profiles, Subscriptions, and other sections.\n\nScrollLess does not close or force-stop those apps. It displays its own lock screen over them when supported. If that cannot be done reliably, it may return you to the Android Home screen.\n\nYour data stays on this device and is not shared. You can withdraw consent at any time in ScrollLess Settings.</string>
+    <string name="focus_lock_disclosure_body">ScrollLess uses Android\'s Accessibility Service to identify which app is open and read minimal screen layout inside Instagram, Instagram Lite, and YouTube so it can detect Reels and Shorts, count them, and measure your active time.\n\nIf you enable Focus Lock, ScrollLess restricts Instagram, Instagram Lite, and YouTube (YouTube can be excluded in Settings) after your chosen daily active allowance is exhausted. ScrollLess never force-stops those apps; it pauses playback and opens its own lock screen (with optional offline cognitive mini-games to earn 10 active minutes, up to twice per 4:00 AM cycle).\n\nAll data stays strictly on this device with zero internet access, and you can withdraw consent immediately at any time in ScrollLess Settings.</string>
     <string name="focus_lock_warning_5m">5 minutes left</string>
 
     <string name="focus_lock_title">Time for a break.</string>

@@ -30,6 +30,7 @@ import com.scrollless.focus.FocusLockManager
 import com.scrollless.notifications.RealityCheckStateStore
 import com.scrollless.preferences.AppPreferences
 import com.scrollless.preferences.UserSettings
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.ui.ThemeHelper
 import com.scrollless.ui.focus.FocusLockActivity
 import com.scrollless.ui.onboarding.OnboardingActivity
@@ -48,7 +49,8 @@ class SettingsActivity : AppCompatActivity() {
     private val themeValues = listOf(
         AppPreferences.THEME_SYSTEM,
         AppPreferences.THEME_LIGHT,
-        AppPreferences.THEME_DARK
+        AppPreferences.THEME_DARK,
+        AppPreferences.THEME_CUSTOM
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +81,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.focusExcludeYouTubeSwitch.isChecked = s.focusExcludeYouTube
             renderValueLabels(s)
             renderFocusLockState(f)
+            CustomThemeHelper.applyIfCustom(this@SettingsActivity, s)
             suppressListeners = false
         }
 
@@ -351,7 +354,8 @@ class SettingsActivity : AppCompatActivity() {
         val themeLabels = arrayOf(
             getString(R.string.settings_theme_system),
             getString(R.string.settings_theme_light),
-            getString(R.string.settings_theme_dark)
+            getString(R.string.settings_theme_dark),
+            getString(R.string.settings_theme_custom)
         )
         val themeIdx = themeValues.indexOf(s.themePreference).coerceAtLeast(0)
         binding.themeValueText.text = themeLabels[themeIdx]
@@ -465,19 +469,140 @@ class SettingsActivity : AppCompatActivity() {
         val labels = arrayOf(
             getString(R.string.settings_theme_system),
             getString(R.string.settings_theme_light),
-            getString(R.string.settings_theme_dark)
+            getString(R.string.settings_theme_dark),
+            getString(R.string.settings_theme_custom)
         )
         val current = themeValues.indexOf(currentSettings.themePreference).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle(R.string.settings_theme_label)
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 val chosen = themeValues.getOrElse(which) { AppPreferences.THEME_SYSTEM }
-                currentSettings = currentSettings.copy(themePreference = chosen)
-                renderValueLabels(currentSettings)
                 dialog.dismiss()
+                if (chosen == AppPreferences.THEME_CUSTOM) {
+                    showCustomThemeDialog()
+                } else {
+                    currentSettings = currentSettings.copy(themePreference = chosen)
+                    renderValueLabels(currentSettings)
+                    lifecycleScope.launch {
+                        appPreferences.setThemePreference(chosen)
+                        ThemeHelper.apply(chosen)
+                        recreate()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.status_cancel, null)
+            .show()
+    }
+
+    private fun showCustomThemeDialog() {
+        var primary = currentSettings.customPrimaryColor
+        var secondary = currentSettings.customSecondaryColor
+        var tertiary = currentSettings.customTertiaryColor
+
+        val presets = CustomThemeHelper.PRESET_COLORS
+        val presetNames = presets.map { it.first }.toTypedArray()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(20)
+            setPadding(pad, dp(12), pad, dp(4))
+        }
+
+        fun makePickerRow(label: String, initial: Int, onPicked: (Int) -> Unit): TextView {
+            val row = TextView(this).apply {
+                text = "$label: #${String.format("%06X", 0xFFFFFF and initial)}"
+                textSize = 15f
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                val bg = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(initial)
+                    setStroke(dp(1), 0x55888888)
+                }
+                background = bg
+                setTextColor(
+                    if (androidx.core.graphics.ColorUtils.calculateLuminance(initial) > 0.5) {
+                        0xFF111113.toInt()
+                    } else {
+                        0xFFFFFFFF.toInt()
+                    }
+                )
+                setOnClickListener {
+                    val curHex = String.format("#%06X", 0xFFFFFF and initial)
+                    AlertDialog.Builder(this@SettingsActivity)
+                        .setTitle("Pick $label")
+                        .setItems(presetNames) { _, idx ->
+                            val picked = presets[idx].second
+                            onPicked(picked)
+                            bg.setColor(picked)
+                            setTextColor(
+                                if (androidx.core.graphics.ColorUtils.calculateLuminance(picked) > 0.5) {
+                                    0xFF111113.toInt()
+                                } else {
+                                    0xFFFFFFFF.toInt()
+                                }
+                            )
+                            text = "$label: ${presets[idx].first} (#${String.format("%06X", 0xFFFFFF and picked)})"
+                        }
+                        .setNeutralButton("Enter Hex") { _, _ ->
+                            val edit = EditText(this@SettingsActivity).apply { setText(curHex) }
+                            AlertDialog.Builder(this@SettingsActivity)
+                                .setTitle("Hex for $label")
+                                .setView(edit)
+                                .setPositiveButton("Apply") { _, _ ->
+                                    val parsed = try {
+                                        android.graphics.Color.parseColor(edit.text.toString().trim())
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                    if (parsed != null) {
+                                        onPicked(parsed)
+                                        bg.setColor(parsed)
+                                        setTextColor(
+                                            if (androidx.core.graphics.ColorUtils.calculateLuminance(parsed) > 0.5) {
+                                                0xFF111113.toInt()
+                                            } else {
+                                                0xFFFFFFFF.toInt()
+                                            }
+                                        )
+                                        text = "$label: #${String.format("%06X", 0xFFFFFF and parsed)}"
+                                    } else {
+                                        Toast.makeText(this@SettingsActivity, "Invalid hex (use #RRGGBB)", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                                .setNegativeButton(R.string.status_cancel, null)
+                                .show()
+                        }
+                        .setNegativeButton(R.string.status_cancel, null)
+                        .show()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+            row.layoutParams = lp
+            return row
+        }
+
+        root.addView(makePickerRow("Primary (Background)", primary) { primary = it })
+        root.addView(makePickerRow("Secondary (Cards)", secondary) { secondary = it })
+        root.addView(makePickerRow("Tertiary (Accent)", tertiary) { tertiary = it })
+
+        AlertDialog.Builder(this)
+            .setTitle("Custom Theme")
+            .setView(root)
+            .setPositiveButton("Apply") { _, _ ->
+                currentSettings = currentSettings.copy(
+                    themePreference = AppPreferences.THEME_CUSTOM,
+                    customPrimaryColor = primary,
+                    customSecondaryColor = secondary,
+                    customTertiaryColor = tertiary
+                )
                 lifecycleScope.launch {
-                    appPreferences.setThemePreference(chosen)
-                    ThemeHelper.apply(chosen)
+                    appPreferences.setCustomThemeColors(primary, secondary, tertiary)
+                    ThemeHelper.apply(AppPreferences.THEME_CUSTOM, primary)
+                    CustomThemeHelper.applyIfCustom(this@SettingsActivity, currentSettings)
+                    renderValueLabels(currentSettings)
                 }
             }
             .setNegativeButton(R.string.status_cancel, null)

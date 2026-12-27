@@ -26,14 +26,21 @@ import com.scrollless.debug.InspectorBridge
 import com.scrollless.detection.AccessibilityStatusHelper
 import com.scrollless.detection.InstagramVersionHelper
 import com.scrollless.detection.LiveDetectionState
+import com.scrollless.focus.FocusLockManager
+import com.scrollless.focus.FocusLockState
+import com.scrollless.database.FocusState
 import com.scrollless.notifications.RealityCheckEngine
 import com.scrollless.notifications.RealityCheckNotifier
 import com.scrollless.preferences.AppPreferences
 import com.scrollless.preferences.UserSettings
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.ui.Formatters
 import com.scrollless.ui.history.HistoryActivity
 import com.scrollless.ui.onboarding.OnboardingActivity
 import com.scrollless.ui.settings.SettingsActivity
+import com.scrollless.ui.views.BonesMood
+import com.scrollless.ui.views.BonesPose
+import kotlin.random.Random
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -47,6 +54,9 @@ class DashboardActivity : AppCompatActivity() {
     private var todayStats: DailyStats = DailyStats(date = LocalDate.now().toString())
     private var suppressRcSwitchListener: Boolean = false
     private var autoPromptedNotifOnOpen: Boolean = false
+    private var bonesPoseSelected: Boolean = false
+    private var sessionBonesPose: BonesPose? = null
+    private var sessionBonesBubble: String? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -71,6 +81,16 @@ class DashboardActivity : AppCompatActivity() {
         appPreferences = AppPreferences(applicationContext)
         statsDao = AppDatabase.getInstance(applicationContext).statsDao()
         RealityCheckNotifier.ensureChannel(this)
+
+        if (savedInstanceState != null) {
+            sessionBonesPose = savedInstanceState.getString(KEY_BONES_POSE)
+                ?.let { name -> BonesPose.entries.firstOrNull { it.name == name } }
+            sessionBonesBubble = savedInstanceState.getString(KEY_BONES_BUBBLE)
+            if (sessionBonesPose != null) {
+                bonesPoseSelected = true
+                applyBigBonesPoseAndBubble(sessionBonesPose!!, sessionBonesBubble)
+            }
+        }
 
         binding.settingsButton.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -135,6 +155,8 @@ class DashboardActivity : AppCompatActivity() {
                             return@collect
                         }
                         currentSettings = settings
+                        CustomThemeHelper.applyIfCustom(this@DashboardActivity, settings)
+                        initBigBonesPoseOnce(settings)
                         suppressRcSwitchListener = true
                         binding.realityChecksSwitch.isChecked = settings.realityChecksEnabled
                         suppressRcSwitchListener = false
@@ -143,6 +165,16 @@ class DashboardActivity : AppCompatActivity() {
                         renderTodayAndLimit()
                         refreshRealityCheckPermissionStatus()
                         maybePromptNotificationPermissionOnOpen(settings)
+                    }
+                }
+                launch {
+                    FocusLockManager.getInstance(applicationContext).observeState().collect { fState ->
+                        val lowRemaining = fState.focusLockEnabled &&
+                            (FocusLockState.fromName(fState.currentState).isInstagramLocked ||
+                                (fState.configuredAllowance - fState.activeTimeUsed) <= FocusState.WARNING_THRESHOLD_MS)
+                        binding.dashboardBonesView.setMood(
+                            if (lowRemaining) BonesMood.TIRED else BonesMood.CALM
+                        )
                     }
                 }
                 launch {
@@ -166,6 +198,48 @@ class DashboardActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_BONES_POSE, sessionBonesPose?.name)
+        outState.putString(KEY_BONES_BUBBLE, sessionBonesBubble)
+    }
+
+    private fun initBigBonesPoseOnce(settings: UserSettings) {
+        if (bonesPoseSelected) return
+        bonesPoseSelected = true
+        val visitCount = settings.bonesVisitCount + 1
+        val chosen = if (visitCount == 1) {
+            BonesPose.WAVE
+        } else {
+            val allPoses = listOf(BonesPose.WAVE, BonesPose.SIT, BonesPose.LIE, BonesPose.SLEEP)
+            val prev = BonesPose.entries.firstOrNull { it.name == settings.bonesLastPose }
+            val pool = allPoses.filter { it != prev }.ifEmpty { allPoses }
+            pool[Random.Default.nextInt(pool.size)]
+        }
+        val bubble = when {
+            chosen == BonesPose.SLEEP -> null
+            visitCount <= 3 -> getString(R.string.bones_hi_full)
+            Random.Default.nextBoolean() -> getString(R.string.bones_hi_short)
+            else -> null
+        }
+        sessionBonesPose = chosen
+        sessionBonesBubble = bubble
+        applyBigBonesPoseAndBubble(chosen, bubble)
+        lifecycleScope.launch {
+            appPreferences.saveBonesVisitState(chosen.name, visitCount)
+        }
+    }
+
+    private fun applyBigBonesPoseAndBubble(pose: BonesPose, bubbleText: String?) {
+        binding.dashboardBonesView.setPose(pose)
+        if (!bubbleText.isNullOrBlank()) {
+            binding.bonesSpeechBubble.text = bubbleText
+            binding.bonesSpeechBubble.visibility = View.VISIBLE
+        } else {
+            binding.bonesSpeechBubble.visibility = View.GONE
         }
     }
 
@@ -405,5 +479,10 @@ class DashboardActivity : AppCompatActivity() {
         } catch (_: Exception) {
             fallback
         }
+    }
+
+    companion object {
+        private const val KEY_BONES_POSE = "dashboard_bones_pose"
+        private const val KEY_BONES_BUBBLE = "dashboard_bones_bubble"
     }
 }

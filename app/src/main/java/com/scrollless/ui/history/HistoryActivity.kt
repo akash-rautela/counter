@@ -19,6 +19,7 @@ import com.scrollless.database.AppDatabase
 import com.scrollless.database.DailyStats
 import com.scrollless.databinding.ActivityHistoryBinding
 import com.scrollless.preferences.AppPreferences
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.ui.Formatters
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -56,6 +57,7 @@ class HistoryActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val today = LocalDate.now()
             val settings = appPreferences.getSettings()
+            CustomThemeHelper.applyIfCustom(this@HistoryActivity, settings)
             installDate = try {
                 if (settings.installDate.isBlank()) today else LocalDate.parse(settings.installDate)
             } catch (_: Exception) {

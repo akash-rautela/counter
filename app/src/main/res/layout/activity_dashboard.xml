@@ -445,5 +445,37 @@
             android:layout_marginTop="14dp"
             android:visibility="gone" />
 
+        <!-- Big Bones at the bottom of the dashboard (only one Bones on this screen) -->
+        <LinearLayout
+            android:id="@+id/bigBonesSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/bonesSpeechBubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="7dp"
+                android:textColor="@color/sl_text_primary"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <com.scrollless.ui.views.BonesView
+                android:id="@+id/dashboardBonesView"
+                android:layout_width="180dp"
+                android:layout_height="180dp" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>

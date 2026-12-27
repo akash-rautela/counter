@@ -20,6 +20,7 @@ import com.scrollless.detection.AccessibilityStatusHelper
 import com.scrollless.detection.LiveDetectionState
 import com.scrollless.notifications.RealityCheckNotifier
 import com.scrollless.preferences.AppPreferences
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.ui.dashboard.DashboardActivity
 import kotlinx.coroutines.launch
 
@@ -60,6 +61,9 @@ class OnboardingActivity : AppCompatActivity() {
 
         appPreferences = AppPreferences(applicationContext)
         RealityCheckNotifier.ensureChannel(this)
+        lifecycleScope.launch {
+            CustomThemeHelper.applyIfCustom(this@OnboardingActivity, appPreferences.getSettings())
+        }
         reviewOnly = intent.getBooleanExtra(EXTRA_REVIEW_ONLY, false)
 
         if (reviewOnly) {

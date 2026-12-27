@@ -2,24 +2,36 @@
 
 **ScrollLess** is a lightweight, **100% offline** native Android app that counts the short-form videos you watch on **Instagram Reels**, **Instagram Lite**, and **YouTube Shorts**, tracks your active scrolling time, and helps you step away with an optional **Focus Lock** powered by six cognitive mini-games — with **no internet permission**, **no accounts**, **no ads**, and **no analytics**.
 
-> Made by **Akash Singh Rautela**
+> Made by **ASR**
 
 ---
 
 ## Download APK
 
-- **Latest signed release (v2.0.0, 2.08 MB):** [ScrollLess-v2.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v2.0.0.apk)
-- **Previous release (v1.0.0, 1.96 MB):** [ScrollLess-v1.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v1.0.0.apk)
+- **Latest signed release (v3.0.0, 2.11 MB):** [ScrollLess-v3.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v3.0.0.apk)
+- **Previous releases:** [ScrollLess-v2.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v2.0.0.apk) · [ScrollLess-v1.0.0.apk](https://github.com/akash-rautela/counter/raw/main/releases/ScrollLess-v1.0.0.apk)
 - **Browse folder:** [`releases/`](releases/)
 - **Signing cert SHA-256 (`CN=Akash Rautela`):** `c435d0de2a2968f60599b7fed21dabf7a538efff3e78092087d55c3094f744e5`
+- **APK metadata:** `versionCode = 3`, `versionName = "3.0.0"`, `compileSdk = 36`, zero `INTERNET` permission
 
-> **Version note:** Source Gradle config is bumped to `versionCode = 2` / `versionName = "2.0.0"`; the currently published `ScrollLess-v2.0.0.apk` binary carries internal manifest `versionCode = 1` / `versionName = "1.0.0"` until re-signed from the fresh `2.0.0` build.
->
 > **Android 13+ install note:** After sideloading, if the Accessibility toggle is greyed out, go to **Settings → Apps → ScrollLess → ⋮ → Allow restricted settings**, then enable **ScrollLess Reel Detection** in Accessibility settings.
 
 ---
 
-## What's New in v2.0.0
+## What's New in v3.0.0
+
+- **Interactive Mascot — Bones (v2):**
+  - Exact native Canvas SVG geometry (`#F7F6FA` bone, `#171522` outline, `#B9A5FF` accent) with `CALM`, `TIRED`, and `RELIEVED` moods, breathing, blinking, tap-to-rattle, droop, nod, and hop animations.
+  - **Big Bones (180dp)** at the bottom of the dashboard with non-repeating random poses (`WAVE`, `SIT`, `LIE`, `SLEEP` with drifting `z`s and tap-to-wake; first visit always `WAVE`).
+  - **Puzzle Start/Failure/Success** integration with non-repeating speech bubbles and a zero-penalty **`Not today`** button next to **`Start`** (`RELIEVED` + hop home ≤700ms).
+  - Respects Android's reduced-motion setting (`ANIMATOR_DURATION_SCALE = 0`) and TalkBack descriptions.
+- **Custom Theme:** Choose your own **Primary** (background), **Secondary** (cards/surfaces), and **Tertiary** (accent) colours via preset swatches or `#RRGGBB` hex input in **Settings → Theme → Custom**.
+- **Reality Checks (updated):** Multiple milestone notifications now fire immediately with no cooldown timer (each new notification replaces the previous one).
+- **Updated disclosures & branding:** Privacy Policy, Terms & Conditions, and in-app disclosure updated for Focus Lock, 6 mini-games, Custom Theme, and Bones; footer updated to **Made by ASR**.
+
+---
+
+## Previous Highlight (v2.0.0)
 
 - **Redesigned Light & Dark UI:** Updated surface hierarchy, accent palette, progress ring card on the dashboard, gridlined 7/30/90-day bar chart, and streamlined Settings/History/Onboarding screens.
 - **Focus Lock (optional app lock):**
@@ -53,8 +65,8 @@
 - **Confirmed counting rules:** 2-second dwell requirement to ignore fast flicks; ignores loops/replays and backward swipes where detectable; optional daily limit indicator.
 - **Event-driven time tracking:** Tracks **active scrolling time** (configurable 15–180s inactivity threshold) and **session time**, splitting cleanly across local midnight with zero polling loops.
 - **90-day local history & charts:** 7-, 30-, and 90-day views with custom Canvas bar charts, daily averages, totals, highest day, and week-over-week comparison.
-- **Reality Checks (optional):** Quiet, offline milestone reminders at Reel count and active-time milestones (25-minute cooldown, silent visual notification, non-repeating reflective prompts), toggled directly on the dashboard.
-- **Full user control:** Light/Dark/System themes, overlay position presets, Exclude YouTube from lock, Skip colour games (next 4 AM reset), clear history, privacy disclosure, withdraw consent, and Terms and Conditions link.
+- **Reality Checks (optional):** Quiet, offline milestone reminders at Reel count and active-time milestones (each new notification replaces the previous one immediately, no cooldown timer, silent visual pop-up, non-repeating reflective prompts), toggled directly on the dashboard.
+- **Full user control:** System/Light/Dark/Custom themes, overlay position presets, Exclude YouTube from lock, Skip colour games (next 4 AM reset), clear history, privacy disclosure, withdraw consent, and Terms and Conditions link.
 
 ---
 
@@ -141,4 +153,4 @@ To sign the release APK with your existing keystore (keep the keystore **outside
 
 ## Disclaimer
 
-ScrollLess is an independent project made by **Akash Singh Rautela**. It is **not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. (Instagram / Instagram Lite) or Google LLC (YouTube)**. Because third-party apps can update their layouts at any time, short-video detection may occasionally require an app update to stay accurate.
+ScrollLess is an independent project made by **ASR**. It is **not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. (Instagram / Instagram Lite) or Google LLC (YouTube)**. Because third-party apps can update their layouts at any time, short-video detection may occasionally require an app update to stay accurate.

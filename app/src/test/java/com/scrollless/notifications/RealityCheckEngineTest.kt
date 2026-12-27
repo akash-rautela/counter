@@ -119,33 +119,19 @@ class RealityCheckEngineTest {
         val del1 = d1 as RealityCheckDecision.Deliver
         state = s1
 
-        // During cooldown (10m later), cross 50 Reels and 15m -> deferred 15m, keeps highest pending.
-        clock.elapsed += 10 * minMs
-        clock.wall += 10 * minMs
+        // Cross 50 Reels and 15m immediately -> delivers right away (no cooldown timer!).
+        clock.elapsed += 1 * minMs
+        clock.wall += 1 * minMs
         val (s2, d2) = engine.evaluate(
             state, true, clock.localDate().toString(),
             50, 15 * minMs, clock.elapsed, clock.wall,
             true, true, true, true
         )
-        assertTrue(d2 is RealityCheckDecision.Deferred)
-        assertEquals(15 * minMs, (d2 as RealityCheckDecision.Deferred).delayMs)
-        assertEquals(50, s2.pendingReelMilestone)
-        assertEquals(15, s2.pendingTimeMilestone)
-        state = s2
-
-        // Delivery 2 after cooldown: 50 Reels (GENTLE) -> must NOT repeat title or message from delivery 1.
-        clock.elapsed += 15 * minMs
-        clock.wall += 15 * minMs
-        val (s3, d3) = engine.evaluate(
-            state, true, clock.localDate().toString(),
-            50, 15 * minMs, clock.elapsed, clock.wall,
-            true, true, true, true
-        )
-        val del2 = d3 as RealityCheckDecision.Deliver
+        val del2 = d2 as RealityCheckDecision.Deliver
         assertTrue(del2.messageIndex != del1.messageIndex)
         assertTrue(del2.titleIndex != del1.titleIndex)
-        assertEquals(2, s3.deliveriesToday)
-        state = s3
+        assertEquals(2, s2.deliveriesToday)
+        state = s2
 
         // Delivery 3: 75 Reels
         clock.elapsed += 50 * minMs
@@ -281,38 +267,26 @@ class RealityCheckEngineTest {
             highestUsedReelMilestone = 175
         )
 
-        // Moving clock backward to day0 must NOT restore deliveriesToday or used milestones,
-        // and restarts the full 25-min cooldown.
+        // Moving clock backward to day0 must NOT restore deliveriesToday or used milestones.
         val day0 = day1.minusDays(1)
         val (backwardState, backwardDecision) = engine.evaluate(
             day1State, true, day0.toString(),
             200, 0L, 105 * minMs, 950 * minMs,
             true, true, true, true
         )
-        assertTrue(backwardDecision is RealityCheckDecision.Deferred)
-        assertEquals(25 * minMs, (backwardDecision as RealityCheckDecision.Deferred).delayMs)
-        assertEquals(4, backwardState.deliveriesToday)
-        assertEquals(175, backwardState.highestUsedReelMilestone)
+        assertTrue(backwardDecision is RealityCheckDecision.Deliver)
+        assertEquals(5, backwardState.deliveriesToday)
+        assertEquals(200, backwardState.highestUsedReelMilestone)
 
-        // Moving forward to day2 resets deliveries & milestones, BUT keeps 25-min cooldown!
-        val (midnightDeferredState, midnightDeferred) = engine.evaluate(
+        // Moving forward to day2 resets deliveries & milestones and delivers immediately (no cooldown).
+        val (midnightState, midnightDecision) = engine.evaluate(
             day1State, true, day2.toString(),
             25, 0L, 115 * minMs, 1015 * minMs,
             true, true, true, true
         )
-        assertTrue(midnightDeferred is RealityCheckDecision.Deferred)
-        assertEquals(10 * minMs, (midnightDeferred as RealityCheckDecision.Deferred).delayMs)
-        assertEquals(0, midnightDeferredState.deliveriesToday)
-        assertEquals(0, midnightDeferredState.highestUsedReelMilestone)
-
-        // Simulate reboot + backward wall clock -> restarts full 25-minute cooldown!
-        val (_, rebootBackClock) = engine.evaluate(
-            midnightDeferredState, true, day2.toString(),
-            25, 0L, 2 * minMs, 900 * minMs,
-            true, true, true, true
-        )
-        assertTrue(rebootBackClock is RealityCheckDecision.Deferred)
-        assertEquals(25 * minMs, (rebootBackClock as RealityCheckDecision.Deferred).delayMs)
+        assertTrue(midnightDecision is RealityCheckDecision.Deliver)
+        assertEquals(1, midnightState.deliveriesToday)
+        assertEquals(25, midnightState.highestUsedReelMilestone)
     }
 
     @Test

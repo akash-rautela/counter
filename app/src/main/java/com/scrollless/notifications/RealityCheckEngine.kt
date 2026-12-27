@@ -51,10 +51,9 @@ sealed interface RealityCheckDecision {
  *
  * - Reel milestones: 25, 50 (Gentle); 75, 100, 125, 150 (Reflective); 175+ every 25 (Deep).
  * - Active-time milestones: 15m (Gentle); 30, 45m (Reflective); 60m+ every 15m (Deep).
- * - No daily delivery cap (updated per user request).
- * - Min 25 minutes between deliveries, including across midnight.
- * - Moving the clock or time zone backwards never restores used deliveries and restarts cooldown.
- * - Within one boot uses elapsedRealtime; after reboot falls back to wall clock.
+ * - No daily delivery cap and no cooldown timer between notifications (each new notification
+ *   replaces the previous one via fixed notification ID).
+ * - Moving the clock or time zone backwards never restores used deliveries.
  * - Pending milestones survive PAUSED; discarded milestones on exit/screen-off count as used.
  * - If neither counter line nor notification can be shown, no delivery is counted.
  */
@@ -293,7 +292,7 @@ class RealityCheckEngine(
     }
 
     companion object {
-        const val COOLDOWN_MS = 25L * 60_000L
+        const val COOLDOWN_MS = 0L // No timer between notifications; new notification replaces previous one.
         const val COUNTER_LINE_DURATION_MS = 4_000L
         const val TITLES_PER_CATEGORY = 4
         const val MESSAGES_PER_CATEGORY = 6

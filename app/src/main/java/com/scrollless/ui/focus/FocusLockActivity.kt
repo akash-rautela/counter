@@ -31,8 +31,10 @@ import com.scrollless.puzzles.core.PuzzleManager
 import com.scrollless.puzzles.core.PuzzleOutcome
 import com.scrollless.puzzles.ui.PuzzleHostActivity
 import com.scrollless.tracking.SystemClockProvider
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.ui.Formatters
 import com.scrollless.ui.settings.SettingsActivity
+import com.scrollless.ui.views.BonesMood
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -62,6 +64,8 @@ class FocusLockActivity : AppCompatActivity() {
     private var targetPackage: String? = null
     private var excludeYouTube: Boolean = false
     private var pendingAttemptId: String? = null
+    private var droopPlayed: Boolean = false
+    private var navigatingHome: Boolean = false
 
     private val puzzleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -116,6 +120,7 @@ class FocusLockActivity : AppCompatActivity() {
         appPreferences = AppPreferences(applicationContext)
         targetPackage = intent?.getStringExtra(EXTRA_TARGET_PACKAGE)
         pendingAttemptId = savedInstanceState?.getString(KEY_PENDING_ATTEMPT_ID)
+        droopPlayed = savedInstanceState?.getBoolean(KEY_DROOP_PLAYED, false) == true
 
         binding.settingsLinkButton.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -131,7 +136,9 @@ class FocusLockActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                excludeYouTube = appPreferences.getSettings().focusExcludeYouTube
+                val settings = appPreferences.getSettings()
+                CustomThemeHelper.applyIfCustom(this@FocusLockActivity, settings)
+                excludeYouTube = settings.focusExcludeYouTube
                 var reconciled = focusLockManager.getReconciledState()
                 // If an earlier puzzle attempt was orphaned by unexpected process death while
                 // we are NOT currently waiting for puzzleLauncher, close it as INTERRUPTED
@@ -175,6 +182,7 @@ class FocusLockActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_PENDING_ATTEMPT_ID, pendingAttemptId)
+        outState.putBoolean(KEY_DROOP_PLAYED, droopPlayed)
     }
 
     override fun onPause() {
@@ -254,6 +262,7 @@ class FocusLockActivity : AppCompatActivity() {
                     FocusLockEngine.displayNameForPackage(resolveLaunchPackage())
                 )
                 binding.primaryActionButton.setOnClickListener { openTargetApp() }
+                binding.focusLockBonesView.setMood(BonesMood.RELIEVED)
                 binding.puzzleGamesCard.visibility = View.GONE
                 binding.earnButton.visibility = View.GONE
                 binding.emergencyButton.visibility = View.GONE
@@ -274,7 +283,11 @@ class FocusLockActivity : AppCompatActivity() {
                     getString(R.string.focus_lock_status_locked_all)
                 }
                 binding.primaryActionButton.text = getString(R.string.focus_lock_btn_done)
-                binding.primaryActionButton.setOnClickListener { navigateHome() }
+                binding.primaryActionButton.setOnClickListener { navigateHomeWithBonesHop() }
+                if (!droopPlayed && !navigatingHome) {
+                    droopPlayed = true
+                    binding.focusLockBonesView.droop()
+                }
 
                 val canOfferPuzzle = ChallengeProviderBridge.isRealChallengeAvailable && puzzlesLeft > 0
                 binding.puzzleGamesCard.visibility = if (canOfferPuzzle) View.VISIBLE else View.GONE
@@ -323,6 +336,7 @@ class FocusLockActivity : AppCompatActivity() {
                     FocusLockEngine.displayNameForPackage(resolveLaunchPackage())
                 )
                 binding.primaryActionButton.setOnClickListener { openTargetApp() }
+                binding.focusLockBonesView.setMood(BonesMood.CALM)
                 binding.puzzleGamesCard.visibility = View.GONE
                 binding.earnButton.visibility = View.GONE
                 binding.emergencyButton.visibility = View.GONE
@@ -434,6 +448,25 @@ class FocusLockActivity : AppCompatActivity() {
         }
     }
 
+    private fun navigateHomeWithBonesHop() {
+        if (navigatingHome) return
+        navigatingHome = true
+        binding.focusLockBonesView.setMood(BonesMood.RELIEVED)
+        var done = false
+        val goHome = Runnable {
+            if (!done && !isFinishing && !isDestroyed) {
+                done = true
+                navigateHome()
+            }
+        }
+        // Hard maximum 700ms transition so navigation can never hang.
+        uiHandler.postDelayed(goHome, 700L)
+        binding.focusLockBonesView.hop {
+            uiHandler.removeCallbacks(goHome)
+            goHome.run()
+        }
+    }
+
     private fun navigateHome() {
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
@@ -449,6 +482,7 @@ class FocusLockActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_PENDING_ATTEMPT_ID: String = "pending_attempt_id"
+        private const val KEY_DROOP_PLAYED: String = "bones_droop_played"
         const val EXTRA_ACTION: String = "focus_action"
         const val EXTRA_TARGET_PACKAGE: String = "focus_target_package"
         const val ACTION_START_PUZZLE: String = "start_puzzle"

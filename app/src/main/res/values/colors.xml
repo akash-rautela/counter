@@ -24,4 +24,12 @@
     <color name="sl_overlay_limit_bg">#E6DC2626</color>
     <color name="sl_overlay_limit_stroke">#99FFFFFF</color>
     <color name="sl_overlay_limit_text">#FFFFFF</color>
+
+    <!-- Bones mascot tokens (Light theme) -->
+    <color name="bones_fill">#F7F6FA</color>
+    <color name="bones_outline">#292536</color>
+    <color name="bones_feature">#292536</color>
+    <color name="bones_accent">#8D72E8</color>
+    <color name="bones_cheek">#558D72E8</color>
+    <color name="bones_shadow">#1A292536</color>
 </resources>

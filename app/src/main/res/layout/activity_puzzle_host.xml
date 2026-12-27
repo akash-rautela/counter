@@ -113,6 +113,33 @@
             android:orientation="vertical"
             android:padding="18dp">
 
+            <!-- Bones companion + speech bubble on Start screen -->
+            <LinearLayout
+                android:id="@+id/startBonesRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.scrollless.ui.views.BonesView
+                    android:id="@+id/startBonesView"
+                    android:layout_width="88dp"
+                    android:layout_height="94dp" />
+
+                <TextView
+                    android:id="@+id/startBonesLineText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_icon_badge"
+                    android:lineSpacingExtra="2dp"
+                    android:padding="12dp"
+                    android:textColor="@color/sl_text_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/instructionHeading"
                 android:layout_width="match_parent"
@@ -258,15 +285,32 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/startPuzzleButton"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:backgroundTint="@color/sl_accent"
-                android:text="Start"
-                android:textColor="@color/sl_on_accent"
-                android:textSize="15sp" />
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/notTodayButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/bones_not_today"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/startPuzzleButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/sl_accent"
+                    android:text="Start"
+                    android:textColor="@color/sl_on_accent"
+                    android:textSize="15sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
@@ -551,6 +595,26 @@
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="20dp">
+
+            <com.scrollless.ui.views.BonesView
+                android:id="@+id/resultBonesView"
+                android:layout_width="96dp"
+                android:layout_height="102dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/resultBonesLineText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_icon_badge"
+                android:gravity="center"
+                android:padding="10dp"
+                android:textColor="@color/sl_text_primary"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/resultTitleText"

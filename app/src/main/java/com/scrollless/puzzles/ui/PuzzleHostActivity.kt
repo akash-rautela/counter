@@ -1,6 +1,7 @@
 package com.scrollless.puzzles.ui
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,8 +21,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.scrollless.databinding.ActivityPuzzleHostBinding
+import com.scrollless.R
 import com.scrollless.focus.ChallengeOutcome
 import com.scrollless.focus.FocusLockManager
+import com.scrollless.preferences.AppPreferences
+import com.scrollless.ui.CustomThemeHelper
 import com.scrollless.puzzles.core.PuzzleDifficulty
 import com.scrollless.puzzles.core.PuzzleEngine
 import com.scrollless.puzzles.core.PuzzleGame
@@ -53,6 +57,7 @@ import com.scrollless.puzzles.trackdots.TrackDotsSimulator
 import com.scrollless.puzzles.trackdots.TrackDotsSubPhase
 import com.scrollless.puzzles.trackdots.TrackDotsTapFeedback
 import com.scrollless.tracking.SystemClockProvider
+import com.scrollless.ui.views.BonesMood
 import kotlinx.coroutines.launch
 
 /**
@@ -66,8 +71,10 @@ class PuzzleHostActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPuzzleHostBinding
     private lateinit var focusLockManager: FocusLockManager
+    private lateinit var appPreferences: AppPreferences
     private val clock = SystemClockProvider()
     private val uiHandler = Handler(Looper.getMainLooper())
+    private var leavingNotToday: Boolean = false
 
     private var focusLockMode: Boolean = false
     private var debugStandaloneMode: Boolean = false
@@ -178,8 +185,12 @@ class PuzzleHostActivity : AppCompatActivity() {
         }
 
         focusLockManager = FocusLockManager.getInstance(applicationContext)
+        appPreferences = AppPreferences(applicationContext)
         focusLockMode = intent?.getBooleanExtra(EXTRA_FOCUS_LOCK_MODE, false) == true
         debugStandaloneMode = intent?.getBooleanExtra(EXTRA_DEBUG_STANDALONE, false) == true
+        lifecycleScope.launch {
+            CustomThemeHelper.applyIfCustom(this@PuzzleHostActivity, appPreferences.getSettings())
+        }
 
         val initialGame = intent?.getStringExtra(EXTRA_GAME)
         selectedGame = PuzzleGame.entries.firstOrNull { it.name == initialGame } ?: PuzzleGame.NUMBER_HUNT
@@ -231,6 +242,7 @@ class PuzzleHostActivity : AppCompatActivity() {
         }
 
         binding.startPuzzleButton.setOnClickListener { startCurrentAttempt() }
+        binding.notTodayButton.setOnClickListener { onNotTodayPressed() }
         binding.resultPlayAgainButton.setOnClickListener { prepareInstructionScreen() }
         binding.resultCloseButton.setOnClickListener { finish() }
 
@@ -565,6 +577,51 @@ class PuzzleHostActivity : AppCompatActivity() {
         binding.hudBar.visibility = View.GONE
         binding.gameContainer.visibility = View.GONE
         binding.resultPanel.visibility = View.GONE
+        binding.startBonesView.setMood(BonesMood.CALM)
+        lifecycleScope.launch {
+            val s = appPreferences.getSettings()
+            val startLines = listOf(
+                R.string.bones_puzzle_start_1,
+                R.string.bones_puzzle_start_2,
+                R.string.bones_puzzle_start_3
+            )
+            val prev = s.puzzleLastStartLineIdx
+            val pool = startLines.indices.filter { it != prev }.ifEmpty { startLines.indices.toList() }
+            val chosenIdx = pool[kotlin.random.Random.Default.nextInt(pool.size)]
+            binding.startBonesLineText.text = getString(startLines[chosenIdx])
+            appPreferences.setPuzzleLastStartLineIdx(chosenIdx)
+        }
+    }
+
+    private fun onNotTodayPressed() {
+        if (leavingNotToday) return
+        leavingNotToday = true
+        binding.startBonesView.setMood(BonesMood.RELIEVED)
+        if (focusLockMode && !terminalDelivered) {
+            setResult(Activity.RESULT_CANCELED)
+        }
+        var done = false
+        val goHome = Runnable {
+            if (!done && !isFinishing && !isDestroyed) {
+                done = true
+                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                try {
+                    startActivity(homeIntent)
+                } catch (_: ActivityNotFoundException) {
+                    // Safe ignore.
+                }
+                finish()
+            }
+        }
+        // Hard maximum 700ms hop before going Home with zero penalty.
+        uiHandler.postDelayed(goHome, 700L)
+        binding.startBonesView.hop {
+            uiHandler.removeCallbacks(goHome)
+            goHome.run()
+        }
     }
 
     private fun startCurrentAttempt() {
@@ -715,6 +772,32 @@ class PuzzleHostActivity : AppCompatActivity() {
         binding.gameContainer.visibility = View.GONE
         binding.instructionPanel.visibility = View.GONE
         binding.resultPanel.visibility = View.VISIBLE
+        when (result.outcome) {
+            PuzzleOutcome.SUCCESS -> {
+                binding.resultBonesView.visibility = View.VISIBLE
+                binding.resultBonesLineText.visibility = View.GONE
+                binding.resultBonesView.setMood(BonesMood.CALM)
+                binding.resultBonesView.nod()
+            }
+            PuzzleOutcome.FAILURE -> {
+                binding.resultBonesView.visibility = View.VISIBLE
+                binding.resultBonesLineText.visibility = View.VISIBLE
+                binding.resultBonesView.setMood(BonesMood.CALM)
+                lifecycleScope.launch {
+                    val s = appPreferences.getSettings()
+                    val failLines = listOf(R.string.bones_puzzle_fail_1, R.string.bones_puzzle_fail_2)
+                    val prev = s.puzzleLastFailLineIdx
+                    val pool = failLines.indices.filter { it != prev }.ifEmpty { failLines.indices.toList() }
+                    val chosenIdx = pool[kotlin.random.Random.Default.nextInt(pool.size)]
+                    binding.resultBonesLineText.text = getString(failLines[chosenIdx])
+                    appPreferences.setPuzzleLastFailLineIdx(chosenIdx)
+                }
+            }
+            else -> {
+                binding.resultBonesView.visibility = View.GONE
+                binding.resultBonesLineText.visibility = View.GONE
+            }
+        }
 
         val sec = result.elapsedMs / 1000.0
         binding.resultTitleText.text = when (result.outcome) {
